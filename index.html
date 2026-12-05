@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d5fa6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cardo&display=swap" rel="stylesheet">
+<title>Talmud</title>
+<style>
+:root{--bg:#eef4fb;--card:#fff;--tx:#17202e;--mu:#5b6f8a;--ac:#1d5fa6;--bd:#c9d8ea;--hl:#bcdcff;--z:1}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1520;--card:#162233;--tx:#e8eff8;--mu:#8da3bd;--ac:#6db3ff;--bd:#29405c;--hl:#1f4f85}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px system-ui,sans-serif;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 70px)}
+header{padding:14px 14px 6px;text-align:center}
+h1{margin:0;font-size:1.25rem;color:var(--ac)}
+#sub{color:var(--mu);font-size:.9rem;margin-top:2px}
+main{max-width:760px;margin:0 auto;padding:0 10px}
+button{font:inherit;color:inherit}
+@font-face{font-family:"CardoHe";src:url(cardo-hebrew.woff2) format("woff2");font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+.blk{direction:rtl;text-align:right;font-family:"CardoHe","Cardo","Noto Serif Hebrew","SBL Hebrew","Ezra SIL","Times New Roman",serif}
+#bar{position:sticky;top:env(safe-area-inset-top);z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);padding:6px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#bar button{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:7px 10px;font-size:.9rem}
+#bar button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+#bar .nv{flex:0 0 42px}
+#bar #ref{flex:1 1 140px;font-weight:600;color:var(--ac)}
+#bar .cm{font-size:.82rem}
+.v{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:calc(1rem*var(--z))}
+.v.hl{box-shadow:0 0 0 3px var(--hl)}
+.vh{display:flex;justify-content:space-between;align-items:center;font-size:.75rem;color:var(--mu);margin-bottom:6px;direction:ltr}
+.vh span button{border:0;background:none;font-size:1.1rem;padding:4px 7px;filter:grayscale(1);opacity:.45}
+.vh span button.on{filter:none;opacity:1}
+.he{font-size:1.45em;line-height:1.6}
+.en{margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd);font-size:1em;line-height:1.5}
+.lab{direction:ltr;text-align:left;font:600 .7rem system-ui,sans-serif;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px}
+.cmt{margin-top:8px;padding-top:8px;border-top:1px dashed var(--bd)}
+.cmt .blk{font-size:1.1em;line-height:1.75}
+.cmt .blk+.blk{margin-top:.5em}
+.footnote-marker,i.footnote{display:none}
+.nta{display:none;margin-top:8px}
+.nta textarea,.nt textarea{width:100%;min-height:90px;font:1rem/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px}
+#msg{text-align:center;padding:30px 16px;color:var(--mu)}
+#foot{font-size:.7rem;color:var(--mu);text-align:center;padding:4px 8px 14px;line-height:1.4}
+.spl{display:block;width:100%;border:0;background:none;padding:10px 0}
+.spl svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.spt{text-align:center;color:var(--mu);font-size:.9rem;margin:6px 0 14px}
+.spi,.fsb{display:block;margin:8px auto;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:10px 14px;font-size:.95rem}
+.fsb{display:inline-block;margin:6px 6px 0 0}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:8px 0;padding:0 14px}
+summary{padding:12px 0;font-weight:600;color:var(--ac);cursor:pointer}
+details>div{padding-bottom:10px;line-height:1.5}
+details h3{font-size:1rem;margin:.9em 0 .3em}
+.ct{color:var(--ac);text-decoration:underline;cursor:pointer;padding:6px 0;display:inline-block}
+.nt{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0}
+.nth{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.85rem;margin-bottom:6px}
+.nth small{color:var(--mu)}
+.nt .row{display:flex;gap:8px;margin-top:6px}
+.nt .row button{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:6px 10px}
+#bak{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--bd);display:none;gap:8px;z-index:6}
+#bak button{flex:1;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:10px}
+#pk{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+#pk div{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:360px}
+#pk label{display:block;margin:8px 0 3px;font-size:.85rem;color:var(--mu)}
+#pk select,#pk input{width:100%;font-size:1rem;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+#pk .row{display:flex;gap:8px;margin-top:14px}
+#pk .row button{flex:1;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:10px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000c;color:#fff;border-radius:20px;padding:8px 14px;font-size:.85rem;display:none;z-index:40;max-width:90%;text-align:center}
+</style>
+<script data-goatcounter="https://talmud.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="//gc.zgo.at/count.js"></script>
+</head><body>
+<header><h1>Talmud</h1><div id="sub"></div></header>
+<main id="m"></main>
+<div id="bak"><button onclick="history.back()">← Retour</button></div>
+<div id="pk"><div>
+<label for="pkt">Traité</label><select id="pkt"></select>
+<label for="pkn">Page (numéro)</label><input id="pkn" type="number" min="2" inputmode="numeric">
+<label for="pks">Face</label><select id="pks"><option value="a">a</option><option value="b">b</option></select>
+<div class="row"><button onclick="pickGo()">Aller</button><button onclick="$('#pk').style.display='none'">Annuler</button></div>
+</div></div>
+<div id="toast"></div>
+<script>
+const VERSION='0.1 bêta',API='https://www.sefaria.org/api/',KEY='talmud-data';
+const $=s=>document.querySelector(s);
+/* Traités du Talmud de Babylone : nom Sefaria, nom français, dernière page */
+const TR=[['Berakhot','Berakhot',64,'a'],['Shabbat','Chabbat',157,'b'],['Eruvin','Erouvin',105,'a'],['Pesachim','Pessa’him',121,'b'],['Rosh Hashanah','Roch Hachana',35,'a'],['Yoma','Yoma',88,'a'],['Sukkah','Souccah',56,'b'],['Beitzah','Beitsa',40,'b'],['Taanit','Ta’anit',31,'a'],['Megillah','Meguila',32,'a'],['Moed Katan','Moed Katan',29,'a'],['Chagigah','’Haguiga',27,'a'],['Yevamot','Yevamot',122,'b'],['Ketubot','Ketoubot',112,'b'],['Nedarim','Nedarim',91,'b'],['Nazir','Nazir',66,'b'],['Sotah','Sota',49,'b'],['Gittin','Guittin',90,'b'],['Kiddushin','Kidouchin',82,'b'],['Bava Kamma','Bava Kama',119,'b'],['Bava Metzia','Bava Metsia',119,'a'],['Bava Batra','Bava Batra',176,'b'],['Sanhedrin','Sanhédrin',113,'b'],['Makkot','Makkot',24,'b'],['Shevuot','Chevouot',49,'b'],['Avodah Zarah','Avoda Zara',76,'b'],['Horayot','Horayot',14,'a'],['Zevachim','Zevahim',120,'b'],['Menachot','Menahot',110,'a'],['Chullin','’Houlin',142,'a'],['Bekhorot','Bekhorot',61,'a'],['Arakhin','Arakhin',34,'a'],['Temurah','Temoura',34,'a'],['Keritot','Keritot',28,'b'],['Meilah','Meïla',22,'a'],['Niddah','Nida',73,'a']];
+const COM=[['r','Rachi'],['t','Tossafot'],['m','Maharsha']];
+const tIdx=n=>TR.findIndex(x=>x[0]==n);
+const trFr=n=>(TR[tIdx(n)]||[n,n])[1];
+const store=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
+const put=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));try{fsSched()}catch(e){}return true}catch(e){alert('Enregistrement impossible dans ce navigateur.');return false}};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function j(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+/* Nettoyage HTML : seuls les balises de mise en forme sont conservées ; AUCUN signe du texte n'est supprimé */
+function clean(h){
+  if(Array.isArray(h))h=h.join(' ');
+  const t=document.createElement('template');t.innerHTML=String(h||'');
+  const OK={B:1,I:1,STRONG:1,EM:1,BR:1,SMALL:1,BIG:1,SUP:1};
+  (function walk(n){
+    [...n.childNodes].forEach(c=>{
+      if(c.nodeType==1){
+        walk(c);
+        if(!OK[c.tagName]){c.replaceWith(...c.childNodes)}
+        else{const cl=c.getAttribute('class');[...c.attributes].forEach(a=>c.removeAttribute(a.name));if(cl&&/footnote/.test(cl))c.setAttribute('class',cl)}
+      }else if(c.nodeType!=3)c.remove();
+    });
+  })(t.content);
+  return t.innerHTML;
+}
+/* ---------- État ---------- */
+let CUR={t:'Berakhot',n:2,s:'a'},SCREEN='',DY=null;
+const refOf=c=>c.t+' '+c.n+c.s;
+const refFr=id=>{const m=id.match(/^(.+?) (\d+[ab])(?::(\d+))?$/);return m?trFr(m[1])+' '+m[2]+(m[3]?' · §'+m[3]:''):id};
+function setCur(t,n,s){CUR={t,n:+n,s};try{localStorage.setItem('talmud-cur',JSON.stringify(CUR))}catch(e){}}
+try{const c=JSON.parse(localStorage.getItem('talmud-cur')||'null');if(c&&tIdx(c.t)>=0)CUR=c}catch(e){}
+function shown(){try{return JSON.parse(localStorage.getItem('talmud-com')||'{"r":1}')}catch(e){return {r:1}}}
+function toggleCom(k){const s=shown();if(s[k])delete s[k];else s[k]=1;try{localStorage.setItem('talmud-com',JSON.stringify(s))}catch(e){}drawDaf()}
+/* ---------- Écrans ---------- */
+function scr(sub,back){SCREEN=back;$('#sub').innerHTML=sub;$('#bak').innerHTML='<button onclick="history.back()">← Retour</button>';$('#bak').style.display=back&&back!='daf'?'flex':'none';window.scrollTo(0,0)}
+let CURF=null,NAV=[];
+function go(f){NAV.push(CURF);history.pushState({},'');CURF=f;f()}
+window.onpopstate=()=>{CURF=NAV.length?NAV.pop():showSplash;CURF()};
+const SPLASH='<svg viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="520" fill="#1d5fa6"/><rect x="30" y="30" width="340" height="460" rx="14" fill="#f6f1e4"/>'
+ +(()=>{let s='';for(let i=0;i<9;i++)s+='<rect x="130" y="'+(70+i*44)+'" width="140" height="22" rx="7" fill="#1d3557"/>';for(let i=0;i<14;i++)s+='<rect x="52" y="'+(60+i*30)+'" width="62" height="14" rx="5" fill="#6b7f99"/><rect x="286" y="'+(60+i*30)+'" width="62" height="14" rx="5" fill="#6b7f99"/>';return s})()+'</svg>';
+function showSplash(){
+  scr('Version '+VERSION,'');gc('accueil');
+  $('#m').innerHTML='<button class="spl" onclick="go(showDaf)" aria-label="Entrer">'+SPLASH+'</button><div class="spt">Touchez l’image pour entrer</div><button class="spi" onclick="go(showInfos)">ℹ️ Crédits, infos, réglages</button>';
+}
+async function showDaf(){
+  scr('Version '+VERSION,'daf');
+  $('#m').innerHTML='<div id="bar"></div><div id="dafc"></div><div id="foot"></div>';
+  gc('etude');await drawDaf();
+}
+function bar(){
+  const sh=shown(),bm=store().bm;
+  return '<button class="nv" onclick="step(-1)" aria-label="Page précédente">◀</button><button id="ref" onclick="openPick()">'+esc(trFr(CUR.t))+' '+CUR.n+CUR.s+' ▾</button><button class="nv" onclick="step(1)" aria-label="Page suivante">▶</button>'
+   +'<button onclick="goDY()">Daf Yomi</button>'+(bm?'<button onclick="goBM()">📌</button>':'')+'<button onclick="go(showNotes)">📝</button><button onclick="go(showInfos)">ℹ️</button>'
+   +COM.map(c=>'<button class="cm'+(sh[c[0]]?' on':'')+'" onclick="toggleCom(\''+c[0]+'\')">'+c[1]+'</button>').join('');
+}
+function maxIdx(t){const x=TR[tIdx(t)];return x[2]*2+(x[3]=='b'?1:0)}
+function step(d){
+  let i=CUR.n*2+(CUR.s=='b'?1:0)+d;
+  if(i<4||i>maxIdx(CUR.t)){toast(i<4?'Début du traité':'Fin du traité');return}
+  setCur(CUR.t,i>>1,i&1?'b':'a');BMSEG=0;drawDaf();
+}
+function openPick(){
+  $('#pkt').innerHTML=TR.map(x=>'<option value="'+x[0]+'"'+(x[0]==CUR.t?' selected':'')+'>'+esc(x[1])+'</option>').join('');
+  $('#pkn').value=CUR.n;$('#pks').value=CUR.s;$('#pk').style.display='flex';
+}
+function pickGo(){
+  const t=$('#pkt').value,n=+$('#pkn').value,s=$('#pks').value,i=n*2+(s=='b'?1:0);
+  if(!n||i<4||i>maxIdx(t)){toast('Page inexistante dans ce traité');return}
+  $('#pk').style.display='none';setCur(t,n,s);BMSEG=0;drawDaf();
+}
+async function dyomi(){
+  const k='talmud-dy-'+new Date().toISOString().slice(0,10);
+  try{const c=localStorage.getItem(k);if(c)return JSON.parse(c)}catch(e){}
+  try{
+    const d=await j(API+'calendars');
+    const it=(d.calendar_items||[]).find(x=>x.title&&x.title.en=='Daf Yomi');
+    const m=it&&(it.ref||'').match(/^(.+?) (\d+)([ab])$/);
+    if(m&&tIdx(m[1])>=0){const r={t:m[1],n:+m[2],s:m[3]};try{localStorage.setItem(k,JSON.stringify(r))}catch(e){}return r}
+  }catch(e){}
+  return null;
+}
+async function goDY(){
+  const r=await dyomi();
+  if(!r){toast('Daf Yomi indisponible (connexion ?)');return}
+  setCur(r.t,r.n,r.s);BMSEG=0;drawDaf();
+}
+function goBM(){const b=store().bm;if(!b)return;setCur(b.t,b.n,b.s);BMSEG=b.seg;drawDaf()}
+let BMSEG=0,TXT=null;
+function comName(l){
+  const ct=((l.collectiveTitle||{}).en)||'',rf=l.ref||'';
+  if(ct=='Rashi')return 'r';if(ct=='Tosafot')return 't';
+  if(/maharsha|chidushei (halachot|halakhot|agadot|aggadot)/i.test(ct+' '+rf+' '+(l.index_title||'')))return 'm';
+  return '';
+}
+async function drawDaf(){
+  const ref=refOf(CUR);
+  if($('#bar'))$('#bar').innerHTML=bar();
+  const box=$('#dafc');if(!box)return;
+  box.innerHTML='<div id="msg">Chargement de '+esc(trFr(CUR.t))+' '+CUR.n+CUR.s+'…</div>';
+  let d,L=[];
+  try{
+    [d,L]=await Promise.all([
+      j(API+'texts/'+encodeURIComponent(ref)+'?context=0&commentary=0&pad=0'),
+      j(API+'links/'+encodeURIComponent(ref)+'?with_text=1').catch(()=>[])
+    ]);
+  }catch(e){box.innerHTML='<div id="msg">Texte indisponible (connexion ?).<br><button class="spi" onclick="drawDaf()">Réessayer</button></div>';return}
+  const he=[].concat(d.he||[]),en=[].concat(d.text||[]);
+  const C={r:{},t:{},m:{}};
+  (Array.isArray(L)?L:[]).forEach(l=>{
+    if(l.category!='Commentary')return;const k=comName(l);if(!k)return;
+    const m=(l.anchorRef||'').match(/ \d+[ab]:(\d+)/),seg=m?+m[1]:0;
+    (C[k][seg]=C[k][seg]||[]).push({he:l.he,en:l.text,ref:l.ref});
+  });
+  const sh=shown(),s=store(),bm=s.bm&&s.bm.t==CUR.t&&s.bm.n==CUR.n&&s.bm.s==CUR.s?s.bm.seg:0;
+  const frag=document.createDocumentFragment();
+  if(!he.length){box.innerHTML='<div id="msg">Aucun texte pour cette page.</div>';return}
+  he.forEach((h,i)=>{
+    const n=i+1,id=ref+':'+n,nk='n:'+id,v=document.createElement('div');
+    v.className='v'+(bm==n?' hl':'');v.id='s'+n;
+    let html='<div class="vh"><b>§'+n+'</b><span><button class="'+(bm==n?'on':'')+'" onclick="toggleBM('+n+')" aria-label="Marque-page">📌</button><button class="'+(s[nk]?'on':'')+'" onclick="toggleNote('+n+')" aria-label="Ma note">✒️</button></span></div>';
+    html+='<div class="blk he">'+clean(h)+'</div>';
+    const e=en[i];if(e)html+='<div class="en"><span class="lab">English · Sefaria</span>'+clean(e)+'</div>';
+    COM.forEach(c=>{
+      if(!sh[c[0]])return;const A=C[c[0]][n];if(!A)return;
+      html+='<div class="cmt"><span class="lab">'+c[1]+'</span>'+A.map(x=>'<div class="blk">'+clean(x.he)+'</div>').join('')+'</div>';
+    });
+    html+='<div class="nta" id="nta'+n+'"><textarea placeholder="Ma note (enregistrée automatiquement)" oninput="saveNote('+n+',this.value)"></textarea></div>';
+    v.innerHTML=html;frag.append(v);
+  });
+  box.innerHTML='';box.append(frag);
+  he.forEach((h,i)=>{const n=i+1;if(s['n:'+ref+':'+n]){const ta=$('#nta'+n+' textarea');ta.value=s['n:'+ref+':'+n]}});
+  const lic=[d.versionTitle?'Anglais : '+d.versionTitle+(d.license?' ('+d.license+')':''):'',d.heVersionTitle?'Texte : '+d.heVersionTitle+(d.heLicense?' ('+d.heLicense+')':''):''].filter(Boolean).join(' · ');
+  $('#foot').innerHTML='Source : Sefaria (sefaria.org). '+esc(lic)+'<br>Le texte est reproduit tel quel, sans suppression de signes.';
+  gcPage(ref);
+  if(BMSEG){const e=$('#s'+BMSEG);if(e)e.scrollIntoView({block:'center'});BMSEG=0}else window.scrollTo(0,0);
+}
+function toggleBM(n){
+  const s=store(),b=s.bm;
+  if(b&&b.t==CUR.t&&b.n==CUR.n&&b.s==CUR.s&&b.seg==n){if(confirm('Supprimer ce marque-page ?')){delete s.bm;put(s);toast('Marque-page supprimé')}}
+  else{s.bm={t:CUR.t,n:CUR.n,s:CUR.s,seg:n};put(s);toast('📌 Marque-page posé')}
+  BMSEG=0;const y=scrollY;drawDaf().then(()=>scrollTo(0,y));
+}
+function toggleNote(n){const e=$('#nta'+n);e.style.display=e.style.display=='block'?'none':'block';if(e.style.display=='block')e.querySelector('textarea').focus()}
+function saveNote(n,v){
+  const s=store(),k='n:'+refOf(CUR)+':'+n;s.nts=s.nts||{};
+  if(v.trim()){s[k]=v;s.nts[k]=Date.now()}else{delete s[k];delete s.nts[k]}
+  put(s);
+}
+/* ---------- Mes notes ---------- */
+function allNotes(){
+  const s=store(),ts=s.nts||{},out=[];
+  Object.keys(s).forEach(k=>{
+    if(k.slice(0,2)!='n:'||typeof s[k]!='string'||!s[k].trim())return;
+    const id=k.slice(2),m=id.match(/^(.+?) (\d+)([ab]):(\d+)$/);
+    out.push({key:k,id,t:ts[k]||0,b:m?tIdx(m[1]):99,p:m?+m[2]*2+(m[3]=='b'?1:0):0,v:m?+m[4]:0,txt:s[k]});
+  });
+  return out.sort((a,b)=>a.b-b.b||a.p-b.p||a.v-b.v);
+}
+const fmtDate=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+function showNotes(){
+  scr('Mes notes personnelles','notes');gc('notes');
+  const L=allNotes();
+  let h='<div class="nth" style="margin-top:10px"><small>Classées dans l’ordre du Talmud. Toute modification est enregistrée automatiquement. Cochez des notes pour n’exporter que celles-là.</small></div>';
+  if(!L.length)h+='<div id="msg">Aucune note pour le moment.<br>Touchez ✒️ sur un paragraphe pour en écrire une.</div>';
+  L.forEach(n=>{h+='<div class="nt" data-key="'+esc(n.key)+'"><div class="nth"><label><input type="checkbox" class="nsel"> <b>'+esc(refFr(n.id))+'</b></label><small>'+(n.t?fmtDate(n.t):'')+'</small></div><textarea>'+esc(n.txt)+'</textarea><div class="row"><button onclick="delNote(this)">Supprimer</button></div></div>'});
+  $('#m').innerHTML=h+'<div id="bakx"></div>';
+  document.querySelectorAll('.nt textarea').forEach(ta=>ta.oninput=()=>{const k=ta.closest('.nt').dataset.key,s=store();s.nts=s.nts||{};if(ta.value.trim()){s[k]=ta.value;s.nts[k]=Date.now()}else{delete s[k];delete s.nts[k]}put(s)});
+  $('#bak').innerHTML='<button onclick="history.back()">← Retour</button><button onclick="exportNotes()">⬇ Exporter</button>';
+}
+function delNote(b){if(!confirm('Supprimer cette note ?'))return;const d=b.closest('.nt'),s=store();delete s[d.dataset.key];if(s.nts)delete s.nts[d.dataset.key];put(s);d.remove()}
+function notesText(keys){
+  const L=allNotes().filter(n=>!keys||keys.includes(n.key));
+  return 'Mes notes personnelles – Talmud\n'+new Date().toLocaleDateString('fr-FR')+'\n\n'+L.map(n=>refFr(n.id)+(n.t?' ('+fmtDate(n.t)+')':'')+'\n'+n.txt).join('\n\n———\n\n')+'\n';
+}
+function exportNotes(){
+  const all=allNotes();if(!all.length){toast('Aucune note à exporter');return}
+  const sel=[...document.querySelectorAll('.nsel:checked')].map(c=>c.closest('.nt').dataset.key);
+  if(!sel.length&&!confirm('Aucune note cochée : exporter les '+all.length+' notes ?'))return;
+  const b=new Blob([notesText(sel.length?sel:null)],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=sel.length?'notes-selection.txt':'notes-talmud.txt';a.click();
+  toast((sel.length||all.length)+' note'+((sel.length||all.length)>1?'s exportées':' exportée'));
+}
+/* ---------- Dossier de sauvegarde ---------- */
+const FSA=typeof window.showDirectoryPicker=='function';
+let DIR=null,FST=null,FSLAST=0,FSERR='';
+try{FSLAST=+localStorage.getItem('talmud-fs-last')||0}catch(e){}
+function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open('talmud-fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function idbGet(k){const d=await idb();return new Promise((ok,ko)=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)})}
+async function idbSet(k,v){const d=await idb();return new Promise((ok,ko)=>{const t=d.transaction('h','readwrite');t.objectStore('h').put(v,k);t.oncomplete=()=>ok();t.onerror=()=>ko(t.error)})}
+async function fsPerm(ask){if(!DIR)return false;try{let p=await DIR.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await DIR.requestPermission({mode:'readwrite'});return p==='granted'}catch(e){return false}}
+async function fsPut(name,text){const f=await DIR.getFileHandle(name,{create:true}),w=await f.createWritable();await w.write(text);await w.close()}
+async function fsWrite(ask){
+  if(!DIR)return false;
+  if(!(await fsPerm(ask))){FSERR='perm';renderFS();return false}
+  try{
+    await fsPut('talmud-sauvegarde.json',JSON.stringify(store(),null,1));
+    await fsPut('talmud-notes.txt',notesText());
+    FSLAST=Date.now();FSERR='';try{localStorage.setItem('talmud-fs-last',FSLAST)}catch(e){}
+    if(ask)toast('Notes enregistrées dans le dossier');
+  }catch(e){FSERR='io';renderFS();return false}
+  renderFS();return true;
+}
+function fsSched(){if(!DIR)return;clearTimeout(FST);FST=setTimeout(()=>fsWrite(false),1500)}
+async function fsChoose(){
+  try{const h=await showDirectoryPicker({id:'talmud-notes',mode:'readwrite'});DIR=h;await idbSet('dir',h);FSERR='';if(!(await fsWrite(true)))renderFS()}
+  catch(e){if(e.name!='AbortError'){FSERR='pick';renderFS()}}
+}
+async function renderFS(){
+  const el=$('#fsui');if(!el)return;let h;
+  if(!FSA)h='Ce navigateur ne permet pas de choisir un dossier. Vos notes restent dans la mémoire de l’appli ; « ⬇ Exporter » (dans Mes notes) les enregistre dans le dossier Téléchargements.';
+  else if(!DIR)h='Aucun dossier choisi : vos notes restent dans la mémoire de l’appli.<br>Astuce : créez d’abord un dossier « Talmud » (par exemple dans Documents), puis choisissez-le.<br><button class="fsb" onclick="fsChoose()">📂 Choisir le dossier</button>';
+  else{
+    const ok=await fsPerm(false);
+    h='Dossier : <b>'+esc(DIR.name)+'</b><br>'+(FSLAST?'Dernière sauvegarde : '+fmtDate(FSLAST)+'.':'Pas encore de sauvegarde.')
+     +(ok?'':'<br>⚠ Appuyez sur « Sauvegarder maintenant » pour redonner l’autorisation d’écrire.')
+     +(FSERR=='io'?'<br>⚠ Écriture impossible dans ce dossier : choisissez-en un autre.':'')
+     +'<br><button class="fsb" onclick="fsWrite(true)">💾 Sauvegarder maintenant</button><button class="fsb" onclick="fsChoose()">📂 Changer de dossier</button>';
+  }
+  if(FSERR=='pick')h+='<br>⚠ Ce dossier n’a pas pu être choisi (Android refuse certains dossiers, comme Téléchargements) : choisissez un sous-dossier.';
+  el.innerHTML=h;
+}
+if(FSA){(async()=>{try{DIR=await idbGet('dir')||null}catch(e){}renderFS()})()}
+/* ---------- Zoom ---------- */
+let ZB=1;try{ZB=parseFloat(localStorage.getItem('talmud-zoom'))||1}catch(e){}
+function setZ(z){document.documentElement.style.setProperty('--z',z)}setZ(ZB);
+function zset(v,save){v=+v;setZ(v/100);$('#zv2').textContent=v+' %';if(save){ZB=v/100;try{localStorage.setItem('talmud-zoom',ZB)}catch(e){}toast('Taille du texte enregistrée : '+v+' %')}}
+/* ---------- Statistiques anonymes (GoatCounter) ---------- */
+let GCL='';
+function gc(p){
+  try{
+    if(store().nostat)return;p='/'+p;if(p===GCL)return;GCL=p;
+    const send=n=>{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:p,title:p});else if(n<8)setTimeout(()=>send(n+1),800)};send(0);
+  }catch(e){}
+}
+function gcPage(){} /* le détail des pages étudiées n'est volontairement pas transmis */
+function setStat(off){const s=store();if(off)s.nostat=true;else delete s.nostat;put(s);toast(off?'Vos visites ne sont plus comptées':'Comptage anonyme activé')}
+/* ---------- Crédits, infos, réglages ---------- */
+const OBJ_DEF='- Faciliter l’étude du Talmud de Babylone, page par page (Daf Yomi ou page au choix)\n- Accès à Rachi, aux Tossafot et au Maharsha, face au texte\n- Enregistrer questions et réflexions personnelles qu’inspire l’étude de ces textes';
+function mdLite(t){
+  const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+  let out='',mode='',buf=[];
+  const flush=()=>{if(!mode)return;out+=mode=='ul'?'<ul>'+buf.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>'+buf.join('<br>')+'</p>';mode='';buf=[]};
+  for(const raw of String(t).replace(/\r/g,'').split('\n')){
+    const l=raw.trim();if(!l){flush();continue}
+    if(/^## /.test(l)){flush();out+='<h3>'+inl(l.slice(3))+'</h3>';continue}
+    if(/^[-•] /.test(l)){if(mode!='ul'){flush();mode='ul'}buf.push(inl(l.slice(2)));continue}
+    if(mode!='p'){flush();mode='p'}buf.push(inl(l));
+  }
+  flush();return out;
+}
+async function loadTxt(name,def){try{const r=await fetch(name,{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();return t.trim()?t:def}catch(e){return def}}
+function mailAuthor(){const a=['tinyvel.sellam','gmail.com'].join('@');location.href='mailto:'+a+'?subject='+encodeURIComponent('Talmud '+VERSION)}
+const acc=(t,b,id)=>'<details><summary>'+t+'</summary><div'+(id?' id="'+id+'"':'')+'>'+b+'</div></details>';
+function showInfos(){
+  scr('Version '+VERSION,'infos');gc('infos');
+  const SRC='<h3>Les textes</h3><p><b>Talmud de Babylone</b> (araméen et hébreu), <b>Rachi</b>, <b>Tossafot</b>, <b>Maharsha</b> : <b>Sefaria</b> (sefaria.org). Chaque texte garde la licence indiquée sur Sefaria ; la version et la licence du texte affiché sont rappelées en bas de chaque page.</p><p><b>Anglais</b> : traduction proposée par Sefaria.</p><p><b>Français</b> : pas encore disponible. Les traductions automatiques seront toujours signalées « à vérifier ».</p><h3>Calendrier</h3><p>Daf Yomi : calendrier de Sefaria.</p><h3>Police</h3><p>Cardo, pour l’hébreu et l’araméen (le meteg est conservé).</p>';
+  const AUT='<ul><li><b>Yvel</b> : conception, idées, tests et choix des fonctions</li><li><b>Claude</b> (Anthropic) : programmation et rédaction</li></ul><h3>Contact</h3><p>Suggestions, remarques, bugs :<br><a class="ct" onclick="mailAuthor()">✉️ Écrire au concepteur</a></p>';
+  const AVT='<p><b>Fidélité au texte</b> : l’appli n’enlève aucun signe du texte original (voyelles, cantillation, meteg…).</p><p><b>Précautions d’usage</b> : toute traduction automatique sera signalée « à vérifier » et n’est fournie qu’à titre indicatif. L’étude du Talmud ne se fait pas sans maître ni sans les textes eux-mêmes.</p><p><b>Statistiques</b> : l’appli compte de façon anonyme (service GoatCounter, sans cookie) ses ouvertures et les écrans consultés, sans aucune donnée personnelle ni contenu de vos notes. Cette option se désactive dans Paramètres.</p>';
+  const ATO='<ul><li>Une page à la fois, face à ses commentaires : Rachi, Tossafot, Maharsha (à afficher ou masquer)</li><li>Daf Yomi du jour en un appui, ou n’importe quelle page de n’importe quel traité</li><li>📌 Un marque-page pour reprendre l’étude là où on l’a laissée</li><li>✒️ Questions et réflexions personnelles, exportables en tout ou partie</li></ul>';
+  const SET='<h3>📂 Stockage des données personnelles</h3><p>Un appui pour choisir le dossier dans lequel seront enregistrées les notes.</p><div id="fsui"></div><h3>🔍 Taille du texte par défaut</h3><p><input type="range" id="zs2" min="50" max="150" step="5" style="width:100%" oninput="zset(this.value,false)" onchange="zset(this.value,true)"></p><div id="zv2"></div><h3>📊 Statistiques anonymes</h3><p>L’appli compte seulement ses ouvertures et les écrans principaux (service GoatCounter, sans cookie, sans le contenu de vos notes).</p><label><input type="checkbox" id="nostat" onchange="setStat(this.checked)"> Ne pas compter mes visites</label>';
+  $('#m').innerHTML='<div style="margin-top:10px">'+acc('Objectifs',mdLite(OBJ_DEF),'pn-obj')+acc('Sources',SRC)+acc('Auteurs et Contact',AUT)+acc('Avertissement',AVT)+acc('Les atouts',ATO)+acc('Paramètres',SET)+'</div>';
+  const z=$('#zs2');z.value=Math.round(ZB*100);$('#zv2').textContent=Math.round(ZB*100)+' %';$('#nostat').checked=!!store().nostat;renderFS();
+  loadTxt('objectifs.txt',OBJ_DEF).then(t=>{const el=$('#pn-obj');if(el&&SCREEN=='infos')el.innerHTML=mdLite(t)});
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+CURF=showSplash;showSplash();
+</script>
+</body></html>
