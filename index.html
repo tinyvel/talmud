@@ -49,7 +49,7 @@ button{font:inherit;color:inherit}
 #msg{text-align:center;padding:30px 16px;color:var(--mu)}
 #foot{font-size:.7rem;color:var(--mu);text-align:center;padding:4px 8px 14px;line-height:1.4}
 .spl{display:block;width:100%;border:0;background:none;padding:10px 0}
-.spl svg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.spl img{width:100%;max-width:420px;height:auto;display:block;margin:0 auto;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .spt{text-align:center;color:var(--mu);font-size:.9rem;margin:6px 0 14px}
 .spi,.fsb{display:block;margin:8px auto;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:10px 14px;font-size:.95rem}
 .fsb{display:inline-block;margin:6px 6px 0 0}
@@ -86,7 +86,7 @@ details h3{font-size:1rem;margin:.9em 0 .3em}
 </div></div>
 <div id="toast"></div>
 <script>
-const VERSION='0.2 bêta',API='https://www.sefaria.org/api/',KEY='talmud-data';
+const VERSION='0.4 bêta',API='https://www.sefaria.org/api/',KEY='talmud-data';
 const $=s=>document.querySelector(s);
 /* Traités du Talmud de Babylone : nom Sefaria, nom français, dernière page */
 const TR=[['Berakhot','Berakhot',64,'a'],['Shabbat','Chabbat',157,'b'],['Eruvin','Erouvin',105,'a'],['Pesachim','Pessa’him',121,'b'],['Rosh Hashanah','Roch Hachana',35,'a'],['Yoma','Yoma',88,'a'],['Sukkah','Souccah',56,'b'],['Beitzah','Beitsa',40,'b'],['Taanit','Ta’anit',31,'a'],['Megillah','Meguila',32,'a'],['Moed Katan','Moed Katan',29,'a'],['Chagigah','’Haguiga',27,'a'],['Yevamot','Yevamot',122,'b'],['Ketubot','Ketoubot',112,'b'],['Nedarim','Nedarim',91,'b'],['Nazir','Nazir',66,'b'],['Sotah','Sota',49,'b'],['Gittin','Guittin',90,'b'],['Kiddushin','Kidouchin',82,'b'],['Bava Kamma','Bava Kama',119,'b'],['Bava Metzia','Bava Metsia',119,'a'],['Bava Batra','Bava Batra',176,'b'],['Sanhedrin','Sanhédrin',113,'b'],['Makkot','Makkot',24,'b'],['Shevuot','Chevouot',49,'b'],['Avodah Zarah','Avoda Zara',76,'b'],['Horayot','Horayot',14,'a'],['Zevachim','Zevahim',120,'b'],['Menachot','Menahot',110,'a'],['Chullin','’Houlin',142,'a'],['Bekhorot','Bekhorot',61,'a'],['Arakhin','Arakhin',34,'a'],['Temurah','Temoura',34,'a'],['Keritot','Keritot',28,'b'],['Meilah','Meïla',22,'a'],['Niddah','Nida',73,'a']];
@@ -127,8 +127,7 @@ function scr(sub,back){SCREEN=back;$('#sub').innerHTML=sub;$('#bak').innerHTML='
 let CURF=null,NAV=[];
 function go(f){NAV.push(CURF);history.pushState({},'');CURF=f;f()}
 window.onpopstate=()=>{CURF=NAV.length?NAV.pop():showSplash;CURF()};
-const SPLASH='<svg viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="520" fill="#1d5fa6"/><rect x="30" y="30" width="340" height="460" rx="14" fill="#f6f1e4"/>'
- +(()=>{let s='';for(let i=0;i<9;i++)s+='<rect x="130" y="'+(70+i*44)+'" width="140" height="22" rx="7" fill="#1d3557"/>';for(let i=0;i<14;i++)s+='<rect x="52" y="'+(60+i*30)+'" width="62" height="14" rx="5" fill="#6b7f99"/><rect x="286" y="'+(60+i*30)+'" width="62" height="14" rx="5" fill="#6b7f99"/>';return s})()+'</svg>';
+const SPLASH='<img src="talmud_cover.svg" width="600" height="800" alt="Talmud">';
 function showSplash(){
   scr('Version '+VERSION,'');gc('accueil');
   $('#m').innerHTML='<button class="spl" onclick="go(showDaf)" aria-label="Entrer">'+SPLASH+'</button><div class="spt">Touchez l’image pour entrer</div><button class="spi" onclick="go(showInfos)">ℹ️ Crédits, infos, réglages</button>';
@@ -213,6 +212,34 @@ async function tr(s,sl,tl){
   if(c)parts.push(c);
   return TCACHE[ck]=(await Promise.all(parts.map(x=>tr1(x,sl,tl)))).join(' ');
 }
+/* Gras de Sefaria (mots du texte original) : repris dans la traduction française */
+function runs(h){
+  const t=document.createElement('template');t.innerHTML=clean(h);
+  t.content.querySelectorAll('.footnote-marker,i.footnote').forEach(e=>e.remove());
+  const R=[],add=(b,x)=>{if(!x)return;if(R.length&&R[R.length-1].b===b)R[R.length-1].t+=x;else R.push({b,t:x})};
+  (function w(n,b){n.childNodes.forEach(c=>{
+    if(c.nodeType==3)add(b,c.textContent.replace(/\s+/g,' '));
+    else if(c.nodeType==1){if(c.tagName=='BR')add(b,' ');else w(c,b||c.tagName=='B'||c.tagName=='STRONG')}
+  })})(t.content,false);
+  return R;
+}
+function fixBold(t,nb){
+  t=t.replace(/<\s*(\/?)\s*b\s*>/gi,'<$1b>').replace(/<(?!\/?b>)[^>]*>/g,'');
+  const o=(t.match(/<b>/g)||[]).length,c=(t.match(/<\/b>/g)||[]).length;
+  let d=0,ok=true;t.replace(/<(\/?)b>/g,(m,sl)=>{d+=sl?-1:1;if(d<0||d>1)ok=false;return m});
+  if(!ok||d!==0||o!==nb||c!==nb)return null;
+  return t.split(/(<\/?b>)/).map(x=>/^<\/?b>$/.test(x)?x:esc(x)).join('');
+}
+async function trBold(h){
+  const R=runs(h),nb=R.filter(r=>r.b&&r.t.trim()).length;
+  if(!nb)return esc(await tr(R.map(r=>r.t).join('').replace(/\s+/g,' ').trim(),'en','fr'));
+  const tagged=R.map(r=>{if(!r.b)return r.t;const m=r.t.match(/^(\s*)([\s\S]*?)(\s*)$/);return m[1]+(m[2]?'<b>'+m[2]+'</b>':'')+m[3]}).join('').replace(/\s+/g,' ').trim();
+  const ok=fixBold(await tr(tagged,'en','fr'),nb);
+  if(ok)return ok;
+  /* repli : traduction morceau par morceau (repérage exact, mais phrase moins fluide) */
+  const P=await Promise.all(R.map(async r=>{const x=r.t.trim();return {b:r.b,t:x?await tr(x,'en','fr'):''}}));
+  return P.filter(q=>q.t).map(q=>q.b?'<b>'+esc(q.t)+'</b>':esc(q.t)).join(' ').replace(/ ([,.;:!?)»])/g,'$1');
+}
 function tgl(k,n){
   const id=k+n,p=$('#tr-'+id);if(!p)return;
   if(OPEN[id]){delete OPEN[id];p.className='tr';p.innerHTML='';return}
@@ -222,20 +249,24 @@ async function fillTr(id){
   const p=$('#tr-'+id),it=TRD[id];if(!p||!it)return;
   const lg=LANG,stamp=p.dataset.st=String(Date.now()+Math.random());
   p.className='tr on';p.innerHTML='<div class="trl">…</div>';
-  let out='',auto=false,fail=false;
+  let out='',auto=false,fail=false,hasB=false;
   for(const x of it){
     const enT=plain(x.en),heT=plain(x.he);
     try{
       if(lg=='en'&&enT)out+='<div>'+clean(x.en)+'</div>';
       else{
         auto=true;
-        const t=lg=='en'?await tr(heT,'iw','en'):enT?await tr(enT,'en','fr'):await tr(heT,'iw','fr');
-        out+='<div>'+esc(t)+'</div>';
+        let h;
+        if(lg=='en')h=esc(await tr(heT,'iw','en'));
+        else if(enT)h=await trBold(x.en);
+        else h=esc(await tr(heT,'iw','fr'));
+        if(/<b>/.test(h))hasB=true;
+        out+='<div>'+h+'</div>';
       }
     }catch(e){fail=true}
   }
   if(p.dataset.st!==stamp||!OPEN[id])return;
-  const lab=auto?(lg=='en'?'Automatic translation – to be checked':'Traduction automatique – à vérifier'):'';
+  const lab=auto?(lg=='en'?'Automatic translation – to be checked':'Traduction automatique – à vérifier'+(hasB?' · gras : mots du texte original (repérage approximatif)':'')):'';
   p.innerHTML=(lab?'<div class="trl">'+lab+'</div>':'')+out+(fail?'<div class="trl">'+(lg=='en'?'Translation unavailable (connection?)':'Traduction indisponible (connexion ?)')+'</div>':'');
 }
 function comName(l){
@@ -410,7 +441,7 @@ function showInfos(){
   const SRC='<h3>Les textes</h3><p><b>Talmud de Babylone</b> (araméen et hébreu), <b>Rachi</b>, <b>Tossafot</b>, <b>Maharsha</b> : <b>Sefaria</b> (sefaria.org). Chaque texte garde la licence indiquée sur Sefaria ; la version et la licence du texte affiché sont rappelées en bas de chaque page.</p><p><b>Anglais</b> : traduction de Sefaria quand elle existe ; sinon, traduction automatique de l’hébreu ou de l’araméen, signalée « à vérifier ».</p><p><b>Français</b> : traduction automatique de l’anglais de Sefaria (ou de l’hébreu s’il n’y a pas d’anglais), toujours signalée « à vérifier ». Service utilisé : Google Traduction, ou MyMemory en secours.</p><h3>Calendrier</h3><p>Daf Yomi : calendrier de Sefaria.</p><h3>Police</h3><p>Cardo, pour l’hébreu et l’araméen (le meteg est conservé).</p>';
   const AUT='<ul><li><b>Yvel</b> : conception, idées, tests et choix des fonctions</li><li><b>Claude</b> (Anthropic) : programmation et rédaction</li></ul><h3>Contact</h3><p>Suggestions, remarques, bugs :<br><a class="ct" onclick="mailAuthor()">✉️ Écrire au concepteur</a></p>';
   const AVT='<p><b>Fidélité au texte</b> : l’appli n’enlève aucun signe du texte original (voyelles, cantillation, meteg…).</p><p><b>Précautions d’usage</b> : toute traduction automatique est signalée « à vérifier » et n’est fournie qu’à titre indicatif. L’étude du Talmud ne se fait pas sans maître ni sans les textes eux-mêmes.</p><p><b>Statistiques</b> : l’appli compte de façon anonyme (service GoatCounter, sans cookie) ses ouvertures et les écrans consultés, sans aucune donnée personnelle ni contenu de vos notes. Cette option se désactive dans Paramètres.</p>';
-  const ATO='<ul><li>Une page à la fois, face à ses commentaires : Rachi, Tossafot, Maharsha (à afficher ou masquer)</li><li>Traductions à la demande : un appui sur le numéro §, ou sur le nom d’un commentateur, affiche sa traduction ; 🇫🇷🇬🇧 change la langue</li><li>Daf Yomi du jour en un appui, ou n’importe quelle page de n’importe quel traité</li><li>📌 Un marque-page pour reprendre l’étude là où on l’a laissée</li><li>✒️ Questions et réflexions personnelles, exportables en tout ou partie</li></ul>';
+  const ATO='<ul><li>Une page à la fois, face à ses commentaires : Rachi, Tossafot, Maharsha (à afficher ou masquer)</li><li>Le gras de Sefaria (mots du texte original, par opposition aux explications) est repris dans la traduction française, de façon approximative</li><li>Traductions à la demande : un appui sur le numéro §, ou sur le nom d’un commentateur, affiche sa traduction ; 🇫🇷🇬🇧 change la langue</li><li>Daf Yomi du jour en un appui, ou n’importe quelle page de n’importe quel traité</li><li>📌 Un marque-page pour reprendre l’étude là où on l’a laissée</li><li>✒️ Questions et réflexions personnelles, exportables en tout ou partie</li></ul>';
   const SET='<h3>📂 Stockage des données personnelles</h3><p>Un appui pour choisir le dossier dans lequel seront enregistrées les notes.</p><div id="fsui"></div><h3>🔍 Taille du texte par défaut</h3><p><input type="range" id="zs2" min="50" max="150" step="5" style="width:100%" oninput="zset(this.value,false)" onchange="zset(this.value,true)"></p><div id="zv2"></div><h3>📊 Statistiques anonymes</h3><p>L’appli compte seulement ses ouvertures et les écrans principaux (service GoatCounter, sans cookie, sans le contenu de vos notes).</p><label><input type="checkbox" id="nostat" onchange="setStat(this.checked)"> Ne pas compter mes visites</label>';
   $('#m').innerHTML='<div style="margin-top:10px">'+acc('Objectifs',mdLite(OBJ_DEF),'pn-obj')+acc('Sources',SRC)+acc('Auteurs et Contact',AUT)+acc('Avertissement',AVT)+acc('Les atouts',ATO)+acc('Paramètres',SET)+'</div>';
   const z=$('#zs2');z.value=Math.round(ZB*100);$('#zv2').textContent=Math.round(ZB*100)+' %';$('#nostat').checked=!!store().nostat;renderFS();
