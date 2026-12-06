@@ -86,7 +86,7 @@ details h3{font-size:1rem;margin:.9em 0 .3em}
 </div></div>
 <div id="toast"></div>
 <script>
-const VERSION='0.4 bêta',API='https://www.sefaria.org/api/',KEY='talmud-data';
+const VERSION='0.5 bêta',API='https://www.sefaria.org/api/',KEY='talmud-data';
 const $=s=>document.querySelector(s);
 /* Traités du Talmud de Babylone : nom Sefaria, nom français, dernière page */
 const TR=[['Berakhot','Berakhot',64,'a'],['Shabbat','Chabbat',157,'b'],['Eruvin','Erouvin',105,'a'],['Pesachim','Pessa’him',121,'b'],['Rosh Hashanah','Roch Hachana',35,'a'],['Yoma','Yoma',88,'a'],['Sukkah','Souccah',56,'b'],['Beitzah','Beitsa',40,'b'],['Taanit','Ta’anit',31,'a'],['Megillah','Meguila',32,'a'],['Moed Katan','Moed Katan',29,'a'],['Chagigah','’Haguiga',27,'a'],['Yevamot','Yevamot',122,'b'],['Ketubot','Ketoubot',112,'b'],['Nedarim','Nedarim',91,'b'],['Nazir','Nazir',66,'b'],['Sotah','Sota',49,'b'],['Gittin','Guittin',90,'b'],['Kiddushin','Kidouchin',82,'b'],['Bava Kamma','Bava Kama',119,'b'],['Bava Metzia','Bava Metsia',119,'a'],['Bava Batra','Bava Batra',176,'b'],['Sanhedrin','Sanhédrin',113,'b'],['Makkot','Makkot',24,'b'],['Shevuot','Chevouot',49,'b'],['Avodah Zarah','Avoda Zara',76,'b'],['Horayot','Horayot',14,'a'],['Zevachim','Zevahim',120,'b'],['Menachot','Menahot',110,'a'],['Chullin','’Houlin',142,'a'],['Bekhorot','Bekhorot',61,'a'],['Arakhin','Arakhin',34,'a'],['Temurah','Temoura',34,'a'],['Keritot','Keritot',28,'b'],['Meilah','Meïla',22,'a'],['Niddah','Nida',73,'a']];
@@ -160,13 +160,16 @@ function pickGo(){
   $('#pk').style.display='none';setCur(t,n,s);BMSEG=0;drawDaf();
 }
 async function dyomi(){
-  const k='talmud-dy-'+new Date().toISOString().slice(0,10);
+  const k='talmud-dy-'+new Date().toLocaleDateString('sv');
   try{const c=localStorage.getItem(k);if(c)return JSON.parse(c)}catch(e){}
   try{
-    const d=await j(API+'calendars');
-    const it=(d.calendar_items||[]).find(x=>x.title&&x.title.en=='Daf Yomi');
-    const m=it&&(it.ref||'').match(/^(.+?) (\d+)([ab])$/);
-    if(m&&tIdx(m[1])>=0){const r={t:m[1],n:+m[2],s:m[3]};try{localStorage.setItem(k,JSON.stringify(r))}catch(e){}return r}
+    let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+    const d=await j(API+'calendars'+(tz?'?timezone='+encodeURIComponent(tz):''));
+    const ti=x=>typeof x.title=='string'?x.title:(x.title&&x.title.en)||'';
+    const it=(d.calendar_items||[]).find(x=>ti(x)=='Daf Yomi');
+    /* Sefaria donne « Arakhin 19 » (le daf entier) : on ouvre la face a ; « 19a » est aussi accepté */
+    const m=it&&String(it.ref||'').match(/^(.+?) (\d+)([ab])?(?:\D.*)?$/);
+    if(m&&tIdx(m[1])>=0){const r={t:m[1],n:+m[2],s:m[3]||'a'};try{localStorage.setItem(k,JSON.stringify(r))}catch(e){}return r}
   }catch(e){}
   return null;
 }
