@@ -1,0 +1,7 @@
+- Une page à la fois, face à ses commentaires : Rachi, Tossafot, Maharsha (à afficher ou masquer)
+- Daf Yomi du jour en un appui, ou n’importe quelle page de n’importe quel traité
+- Traductions à la demande : un appui sur le numéro §, ou sur le nom d’un commentateur, affiche sa traduction ; 🇫🇷🇬🇧 change la langue
+- Le gras de Sefaria (mots du texte original, par opposition aux explications) est repris dans la traduction française, de façon approximative
+- Abréviations (ראשי תיבות) soulignées en pointillé : un appui en donne le développement et sa traduction (lexique établi par Claude, à vérifier)
+- 📌 Deux types de marque-pages : Daf Yomi (avec l’indication de votre retard sur le calendrier) et étude personnelle (un point d’arrêt par traité)
+- ✒️ Questions et réflexions personnelles, exportables en tout ou partie
