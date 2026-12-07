@@ -1,1 +1,31 @@
-
+name: Fabriquer les la'azim
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe = controle du format (Berakhot) ; tout = tous les traites"
+        default: "probe"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lancer le script
+        run: |
+          if [ "${{ github.event.inputs.mode }}" = "tout" ]; then
+            python3 build_laazim.py
+          else
+            python3 build_laazim.py --probe Berakhot
+          fi
+      - name: Enregistrer le resultat
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add laazim
+          git commit -m "Laazim : mise a jour automatique" || echo "rien a enregistrer"
+          git push
