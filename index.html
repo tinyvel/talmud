@@ -102,6 +102,7 @@ details h3{font-size:1rem;margin:.9em 0 .3em}
 #pk select,#pk input{width:100%;font-size:1rem;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
 #pk .row{display:flex;gap:8px;margin-top:14px}
 #pk .row button{flex:1;border:1px solid var(--ac);background:var(--card);color:var(--ac);border-radius:10px;padding:10px}
+#upd{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);z-index:50;background:var(--ac);color:var(--bg);border-radius:12px;padding:12px 14px;text-align:center;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000c;color:#fff;border-radius:20px;padding:8px 14px;font-size:.85rem;display:none;z-index:40;max-width:90%;text-align:center}
 </style>
 <script data-goatcounter="https://talmud.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="//gc.zgo.at/count.js"></script>
@@ -125,7 +126,7 @@ details h3{font-size:1rem;margin:.9em 0 .3em}
 <div id="abd"><div><h2 class="blk" id="abk"></h2><div id="abb"></div><button class="del" onclick="$('#abd').style.display='none'">Fermer</button></div></div>
 <div id="toast"></div>
 <script>
-const VERSION='0.11 bêta',API='https://www.sefaria.org/api/',KEY='talmud-data';
+const VERSION='0.12 bêta',API='https://www.sefaria.org/api/',KEY='talmud-data';
 const $=s=>document.querySelector(s);
 /* Traités du Talmud de Babylone : nom Sefaria, nom français, dernière page */
 const TR=[['Berakhot','Berakhot',64,'a'],['Shabbat','Chabbat',157,'b'],['Eruvin','Erouvin',105,'a'],['Pesachim','Pessa’him',121,'b'],['Rosh Hashanah','Roch Hachana',35,'a'],['Yoma','Yoma',88,'a'],['Sukkah','Souccah',56,'b'],['Beitzah','Beitsa',40,'b'],['Taanit','Ta’anit',31,'a'],['Megillah','Meguila',32,'a'],['Moed Katan','Moed Katan',29,'a'],['Chagigah','’Haguiga',27,'a'],['Yevamot','Yevamot',122,'b'],['Ketubot','Ketoubot',112,'b'],['Nedarim','Nedarim',91,'b'],['Nazir','Nazir',66,'b'],['Sotah','Sota',49,'b'],['Gittin','Guittin',90,'b'],['Kiddushin','Kidouchin',82,'b'],['Bava Kamma','Bava Kama',119,'b'],['Bava Metzia','Bava Metsia',119,'a'],['Bava Batra','Bava Batra',176,'b'],['Sanhedrin','Sanhédrin',113,'b'],['Makkot','Makkot',24,'b'],['Shevuot','Chevouot',49,'b'],['Avodah Zarah','Avoda Zara',76,'b'],['Horayot','Horayot',14,'a'],['Zevachim','Zevahim',120,'b'],['Menachot','Menahot',110,'a'],['Chullin','’Houlin',142,'a'],['Bekhorot','Bekhorot',61,'a'],['Arakhin','Arakhin',34,'a'],['Temurah','Temoura',34,'a'],['Keritot','Keritot',28,'b'],['Meilah','Meïla',22,'a'],['Niddah','Nida',73,'a']];
@@ -776,6 +777,21 @@ function showInfos(){
   loadTxt('objectifs.txt',OBJ_DEF).then(t=>{const el=$('#pn-obj');if(el&&SCREEN=='infos')el.innerHTML=mdLite(t)});
   loadTxt('atouts.txt',ATO_DEF).then(t=>{const el=$('#pn-ato');if(el&&SCREEN=='infos')el.innerHTML=mdLite(t)});
 }
+/* ---------- Nouvelle version : l'appli ouverte depuis la mémoire du téléphone peut afficher une ancienne page ---------- */
+async function checkUpdate(){
+  try{
+    const r=await fetch('index.html?chk='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/const VERSION='([^']+)'/);
+    if(!m||m[1]===VERSION)return;
+    if(SCREEN===''){location.reload();return}
+    if($('#upd'))return;
+    const b=document.createElement('div');b.id='upd';b.textContent='🔄 Version '+m[1]+' disponible : toucher pour actualiser';b.onclick=()=>location.reload();document.body.append(b);
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')checkUpdate()});
+window.addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});
+window.addEventListener('online',checkUpdate);
+setTimeout(checkUpdate,1500);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 CURF=showSplash;showSplash();
 </script>
