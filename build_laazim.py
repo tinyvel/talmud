@@ -35,21 +35,16 @@ def strings(x):
             yield from strings(y)
 
 def entries(x):
-    """Une entrée = une sous-liste ; à défaut, on coupe à chaque segment réduit à un numéro."""
-    if isinstance(x, list) and x and all(isinstance(y, list) for y in x):
-        out = []
-        for y in x:
-            if y and all(isinstance(z, list) for z in y):
-                out += entries(y)
-            else:
-                out.append(list(strings(y)))
-        return out
+    """Sefaria donne une liste de textes : un texte = une entrée complète « n° / (réf) / ... »."""
+    segs = [t for t in strings(x)]
+    if segs and sum(1 for t in segs if REF.search(clean(t))) >= len(segs) // 2:
+        return [[t] for t in segs if REF.search(clean(t))]
     out, cur = [], []
-    for s in strings(x):
-        if re.fullmatch(r"\s*\d+\s*", re.sub(r"<[^>]+>", "", s)) and cur:
+    for t in segs:
+        if re.fullmatch(r"\s*\d+\s*", clean(t)) and cur:
             out.append(cur)
             cur = []
-        cur.append(s)
+        cur.append(t)
     if cur:
         out.append(cur)
     return out
@@ -66,42 +61,47 @@ def gem(letters):
     v.update({"ך": 20, "ם": 40, "ן": 50, "ף": 80, "ץ": 90})
     return sum(v.get(c, 0) for c in letters)
 
+def first(tag, s):
+    m = re.search(r"<%s[^>]*>(.*?)</%s>" % (tag, tag), s, re.S)
+    return clean(m.group(1)) if m else ""
+
 def parse(fields):
+    """Entrée type : « 1 / (ברכות ד.) / <b>mot commenté</b><br>לעז / vieux français / <b>sens</b><br><small>note</small><br><span>✭ English</span> »"""
     raw = " ".join(fields)
-    mb = re.search(r"<b>(.*?)</b>", raw, re.S)
-    bold = clean(mb.group(1)) if mb else ""
-    txt = clean(raw)
-    m = REF.search(txt)
+    parts = [p.strip() for p in raw.split(" / ")]
+    if len(parts) < 4:
+        return None
+    m = REF.search(clean(parts[1]))
     if not m:
         return None
     daf = gem(m.group(2))
     side = "a" if m.group(3) == "." else "b"
-    rest = txt[m.end():].strip(" /")
-    en = ""
-    if "\u272D" in rest:
-        rest, en = rest.split("\u272D", 1)
-    pre, old, after = rest, "", ""
-    ml = re.search(r"[A-Za-z\u00C0-\u00FF]", rest)
-    if ml:
-        pre = rest[:ml.start()].strip(" /")
-        k = ml.start()
-        while k < len(rest) and not HEB.match(rest[k]):
-            k += 1
-        old = rest[ml.start():k].strip(" /,;")
-        after = rest[k:].strip(" /")
-    l, h = "", pre
-    if bold and bold in pre:
-        l = bold
-        h = pre.replace(bold, "", 1).strip(" /")
-    else:
-        words = [w for w in re.split(r"[\s/]+", pre) if w]
-        idx = [i for i, w in enumerate(words) if LAAZ.match(w)]
-        if idx:
-            h = " ".join(words[idx[0]:])
-            l = " ".join(words[:idx[0]])
-    if not h or not daf:
+    # indice du champ « sens » : le premier, à partir du 4e, qui commence par <b>
+    k = next((i for i in range(3, len(parts)) if parts[i].startswith("<b>")), None)
+    if k is None:
         return None
-    return {"d": daf, "s": side, "h": h, "l": l, "o": old, "n": after[:400], "e": en.strip()[:400]}
+    head = parts[2]
+    commented = first("b", head)
+    after_br = re.split(r"<br\s*/?>", head, 1)
+    laaz_txt = clean(after_br[1]) if len(after_br) > 1 else ""
+    # le la'az s'arrête à la première lettre latine (certaines entrées collent le français dans le même champ)
+    ml = re.search(r"[A-Za-z\u00C0-\u00FF]", laaz_txt)
+    latin_in_head = ""
+    if ml:
+        latin_in_head = laaz_txt[ml.start():].strip(" ()[]")
+        laaz_txt = laaz_txt[:ml.start()].strip(" (")
+    latin = [clean(p) for p in parts[3:k] if clean(p)]
+    old = latin[0] if latin else latin_in_head
+    meaning = " / ".join(parts[k:])
+    he_mean = first("b", meaning)
+    note = first("small", meaning)
+    en = ""
+    me = re.search(r"\u272D(.*?)</span>", meaning, re.S)
+    if me:
+        en = clean(me.group(1))
+    if not laaz_txt or not daf:
+        return None
+    return {"d": daf, "s": side, "h": laaz_txt, "l": commented, "o": old, "m": he_mean, "n": note[:300], "e": en[:300]}
 
 def probe(book):
     d = fetch(book)
