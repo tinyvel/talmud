@@ -21,7 +21,11 @@ main{max-width:760px;margin:0 auto;padding:0 10px}
 button{font:inherit;color:inherit}
 @font-face{font-family:"CardoHe";src:url(cardo-hebrew.woff2) format("woff2");font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
 .blk{direction:rtl;text-align:right;font-family:"CardoHe","Cardo","Noto Serif Hebrew","SBL Hebrew","Ezra SIL","Times New Roman",serif}
-#bar{position:sticky;top:env(safe-area-inset-top);z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);padding:6px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#bar{position:sticky;top:env(safe-area-inset-top);z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);padding:6px;display:flex;flex-direction:column;gap:6px}
+.br{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#cmrow{flex-wrap:nowrap}
+#cmrow button{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmrow button.ot{flex:0 0 auto}
 #bar button{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:7px 10px;font-size:.9rem}
 #bar button.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
 #bar .nv{flex:0 0 42px}
@@ -66,6 +70,12 @@ button{font:inherit;color:inherit}
 .trl{font-size:.7rem;color:var(--mu);margin-bottom:4px}
 #fl span{opacity:.3;font-size:1.05rem}#fl span.on{opacity:1}
 .nta{display:none;margin-top:8px}
+.vb{border:1px solid var(--bd);background:none;border-radius:8px;padding:0 7px;font-size:.95rem;line-height:1.6;margin-inline-start:6px;font-family:"CardoHe","Cardo",serif}
+.vb.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+.vh span button.vb{filter:none;opacity:.8;font-size:.95rem}
+.cl{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:6px 0}
+.cl input{width:20px;height:20px}
+.cl small{color:var(--mu)}
 .nta textarea,.nt textarea{width:100%;min-height:90px;font:1rem/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px}
 #msg{text-align:center;padding:30px 16px;color:var(--mu)}
 #foot{font-size:.7rem;color:var(--mu);text-align:center;padding:4px 8px 14px;line-height:1.4}
@@ -115,11 +125,27 @@ details h3{font-size:1rem;margin:.9em 0 .3em}
 <div id="abd"><div><h2 class="blk" id="abk"></h2><div id="abb"></div><button class="del" onclick="$('#abd').style.display='none'">Fermer</button></div></div>
 <div id="toast"></div>
 <script>
-const VERSION='0.10 bêta',API='https://www.sefaria.org/api/',KEY='talmud-data';
+const VERSION='0.11 bêta',API='https://www.sefaria.org/api/',KEY='talmud-data';
 const $=s=>document.querySelector(s);
 /* Traités du Talmud de Babylone : nom Sefaria, nom français, dernière page */
 const TR=[['Berakhot','Berakhot',64,'a'],['Shabbat','Chabbat',157,'b'],['Eruvin','Erouvin',105,'a'],['Pesachim','Pessa’him',121,'b'],['Rosh Hashanah','Roch Hachana',35,'a'],['Yoma','Yoma',88,'a'],['Sukkah','Souccah',56,'b'],['Beitzah','Beitsa',40,'b'],['Taanit','Ta’anit',31,'a'],['Megillah','Meguila',32,'a'],['Moed Katan','Moed Katan',29,'a'],['Chagigah','’Haguiga',27,'a'],['Yevamot','Yevamot',122,'b'],['Ketubot','Ketoubot',112,'b'],['Nedarim','Nedarim',91,'b'],['Nazir','Nazir',66,'b'],['Sotah','Sota',49,'b'],['Gittin','Guittin',90,'b'],['Kiddushin','Kidouchin',82,'b'],['Bava Kamma','Bava Kama',119,'b'],['Bava Metzia','Bava Metsia',119,'a'],['Bava Batra','Bava Batra',176,'b'],['Sanhedrin','Sanhédrin',113,'b'],['Makkot','Makkot',24,'b'],['Shevuot','Chevouot',49,'b'],['Avodah Zarah','Avoda Zara',76,'b'],['Horayot','Horayot',14,'a'],['Zevachim','Zevahim',120,'b'],['Menachot','Menahot',110,'a'],['Chullin','’Houlin',142,'a'],['Bekhorot','Bekhorot',61,'a'],['Arakhin','Arakhin',34,'a'],['Temurah','Temoura',34,'a'],['Keritot','Keritot',28,'b'],['Meilah','Meïla',22,'a'],['Niddah','Nida',73,'a']];
-const COM=[['r','Rachi'],['t','Tossafot'],['m','Maharsha'],['s','Steinsaltz']];
+/* Commentateurs : aucun nom n'est imposé ; l'utilisateur en coche 3 au maximum (liste alimentée par ce que Sefaria propose) */
+const FRN={Rashi:'Rachi',Tosafot:'Tossafot',Maharsha:'Maharsha',Steinsaltz:'Steinsaltz',Rashbam:'Rachbam',Ritva:'Ritva',Rashba:'Rachba',Ran:'Ran',Meiri:'Meiri',Rosh:'Rosh',Rif:'Rif','Rabbeinu Chananel':'Rabbénou ’Hananel','Tosafot Yeshanim':'Tossafot Yéchanim','Tosafot Rid':'Tossafot Rid','Tosafot HaRosh':'Tossafot HaRosh','Yad Ramah':'Yad Ramah','Rabbeinu Gershom':'Rabbénou Guerchom','Rabbeinu Yonah':'Rabbénou Yona'};
+const comFr=k=>FRN[k]||k;
+const SEED=['Rashi','Tosafot','Maharsha','Steinsaltz'];
+const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function getSel(){
+  let a=jget('talmud-sel',null);
+  if(!Array.isArray(a)){
+    const o=jget('talmud-com',null),M={r:'Rashi',t:'Tosafot',m:'Maharsha',s:'Steinsaltz'};
+    a=o&&typeof o=='object'&&!Array.isArray(o)?Object.keys(o).map(x=>M[x]).filter(Boolean):['Rashi'];
+    jset('talmud-sel',a.slice(0,3));
+  }
+  return a.slice(0,3);
+}
+const getHid=()=>jget('talmud-hid',{});
+const getSeen=()=>jget('talmud-seen',SEED);
 const tIdx=n=>TR.findIndex(x=>x[0]==n);
 const trFr=n=>(TR[tIdx(n)]||[n,n])[1];
 const store=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
@@ -149,8 +175,7 @@ const refOf=c=>c.t+' '+c.n+c.s;
 const refFr=id=>{const m=id.match(/^(.+?) (\d+[ab])(?::(\d+))?$/);return m?trFr(m[1])+' '+m[2]+(m[3]?' · §'+m[3]:''):id};
 function setCur(t,n,s){CUR={t,n:+n,s};try{localStorage.setItem('talmud-cur',JSON.stringify(CUR))}catch(e){}}
 try{const c=JSON.parse(localStorage.getItem('talmud-cur')||'null');if(c&&tIdx(c.t)>=0)CUR=c}catch(e){}
-function shown(){try{return JSON.parse(localStorage.getItem('talmud-com')||'{"r":1}')}catch(e){return {r:1}}}
-function toggleCom(k){const s=shown();if(s[k])delete s[k];else s[k]=1;try{localStorage.setItem('talmud-com',JSON.stringify(s))}catch(e){}drawDaf()}
+function toggleCom(i){const k=getSel()[i],h=getHid();if(!k)return;if(h[k])delete h[k];else h[k]=1;jset('talmud-hid',h);drawDaf()}
 /* ---------- Écrans ---------- */
 function scr(sub,back){SCREEN=back;$('#sub').innerHTML=sub;$('#bak').innerHTML='<button onclick="history.back()">← Retour</button>';$('#bak').style.display=back&&back!='daf'?'flex':'none';window.scrollTo(0,0)}
 let CURF=null,NAV=[];
@@ -167,11 +192,11 @@ async function showDaf(){
   gc('etude');await drawDaf();
 }
 function bar(){
-  const sh=shown();
-  return '<button class="nv" onclick="step(-1)" aria-label="Page précédente">◀</button><button id="ref" onclick="openPick()">'+esc(trFr(CUR.t))+' '+CUR.n+CUR.s+' ▾</button><button class="nv" onclick="step(1)" aria-label="Page suivante">▶</button>'
-   +'<button onclick="goDY()">Daf Yomi</button>'+'<button onclick="go(showBMs)" aria-label="Marque-pages">📌</button>'+'<button onclick="go(showNotes)">📝</button><button onclick="go(showInfos)">ℹ️</button>'
-   +'<button id="fl" onclick="toggleLang()" aria-label="Langue des traductions"><span class="'+(LANG=='fr'?'on':'')+'">🇫🇷</span><span class="'+(LANG=='en'?'on':'')+'">🇬🇧</span></button>'
-   +COM.map(c=>'<button class="cm'+(sh[c[0]]?' on':'')+'" onclick="toggleCom(\''+c[0]+'\')">'+c[1]+'</button>').join('');
+  const sel=getSel(),hid=getHid();
+  return '<div class="br"><button class="nv" onclick="step(-1)" aria-label="Page précédente">◀</button><button id="ref" onclick="openPick()">'+esc(trFr(CUR.t))+' '+CUR.n+CUR.s+' ▾</button><button class="nv" onclick="step(1)" aria-label="Page suivante">▶</button>'
+   +'<button onclick="goDY()">Daf Yomi</button><button onclick="go(showBMs)" aria-label="Marque-pages">📌</button><button onclick="go(showNotes)">📝</button><button onclick="go(showInfos)">ℹ️</button>'
+   +'<button id="fl" onclick="toggleLang()" aria-label="Langue des traductions"><span class="'+(LANG=='fr'?'on':'')+'">🇫🇷</span><span class="'+(LANG=='en'?'on':'')+'">🇬🇧</span></button></div>'
+   +'<div class="br" id="cmrow">'+sel.map((k,i)=>'<button class="cm'+(hid[k]?'':' on')+'" onclick="toggleCom('+i+')">'+esc(comFr(k))+'</button>').join('')+'<button class="cm ot" onclick="go(showComs)">Autre…</button></div>';
 }
 function maxIdx(t){const x=TR[tIdx(t)];return x[2]*2+(x[3]=='b'?1:0)}
 function step(d){
@@ -208,7 +233,7 @@ async function goDY(){
   if(tIdx(r.t)<0){toast('Daf Yomi du jour : '+r.t+' '+r.n+' (traité pas encore pris en charge)');return}
   setCur(r.t,r.n,r.s);BMSEG=0;drawDaf();
 }
-let BMSEG=0,TRD={},OPEN={};
+let BMSEG=0,TRD={},OPEN={},CN={},DC=null;
 /* ---------- Abréviations (ראשי תיבות) : lexique établi par Claude, à vérifier ; le texte affiché n'est jamais modifié ---------- */
 const LEXTXT=`אע"פ|אף על פי
 אע"ג|אף על גב
@@ -397,6 +422,87 @@ function tgl(k,n){
   if(OPEN[id]){delete OPEN[id];p.className='tr';p.innerHTML='';return}
   OPEN[id]=1;fillTr(id);
 }
+function tglc(ci,n){
+  const base='c'+ci+'_'+n,cnt=CN[base]||0,open=!!OPEN[base+'_0'];
+  for(let q=0;q<cnt;q++){const id=base+'_'+q,p=$('#tr-'+id);if(!p)continue;if(open){delete OPEN[id];p.className='tr';p.innerHTML=''}else{OPEN[id]=1;fillTr(id)}}
+}
+/* ---------- Vocalisation à la demande (Dicta Nakdan), comme dans TORA : le texte d'origine est conservé et rétabli en un appui ---------- */
+const DICTA=['https://nakdan-2-0.loadbalancer.dicta.org.il/api','https://nakdan-5-0.loadbalancer.dicta.org.il/api'];
+function dictaParse(r){
+  const a=Array.isArray(r)?r:(r&&r.data)||[];
+  return a.map(it=>{
+    if(typeof it=='string')return it;
+    if(it.sep||!it.options||!it.options.length)return it.word||'';
+    let o=it.options[0];if(Array.isArray(o))o=o[0];
+    if(o&&typeof o=='object')o=o.w||o.word||o.text||'';
+    return String(o).replace(/\|/g,'');
+  }).join('');
+}
+async function dicta(text){
+  let err=new Error('indisponible');
+  for(const g of ['rabbinic','modern'])for(const u of DICTA){
+    try{
+      const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({task:'nakdan',genre:g,data:text,addmorph:true,keepmetagim:false,keepqq:false,matchpartial:true,nodageshdefmem:false,patachma:false})});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      const out=dictaParse(await r.json()).trim();
+      if(out)return out.split(/\s+/);
+    }catch(e){err=e}
+  }
+  throw err;
+}
+function wrapWords(el){
+  if(el.dataset.ww)return;el.dataset.ww=1;
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);
+  ns.forEach(n=>{
+    const t=n.nodeValue;if(!/\S/.test(t))return;
+    const f=document.createDocumentFragment();
+    t.split(/(\s+)/).forEach(x=>{if(!x)return;if(/^\s+$/.test(x))f.append(x);else{const sp=document.createElement('span');sp.className='w';sp.textContent=x;f.append(sp)}});
+    n.replaceWith(f);
+  });
+}
+async function vocEls(els,btn){
+  if(btn.dataset.busy||!els.length)return;
+  els.forEach(wrapWords);
+  const ws=els.flatMap(e=>[...e.querySelectorAll('.w')]);if(!ws.length)return;
+  if(btn.classList.contains('on')){
+    ws.forEach(w=>{if(w.dataset.o!=null)w.textContent=w.dataset.o});
+    btn.classList.remove('on');if(btn._note){btn._note.remove();btn._note=null}return;
+  }
+  btn.dataset.busy=1;toast('Vocalisation en cours…');
+  try{
+    ws.forEach(w=>{if(w.dataset.o==null)w.dataset.o=w.textContent});
+    for(const e of els){
+      const L=[...e.querySelectorAll('.w')];
+      for(let i=0;i<L.length;i+=120){
+        const part=L.slice(i,i+120);if(part.every(w=>w.dataset.v!=null))continue;
+        const out=await dicta(part.map(w=>w.dataset.o).join(' '));
+        if(out.length!=part.length)throw new Error('mots non alignés');
+        part.forEach((w,k)=>w.dataset.v=out[k]);
+      }
+    }
+    ws.forEach(w=>{w.textContent=w.dataset.v||w.dataset.o});
+    btn.classList.add('on');
+    const nt=document.createElement('div');nt.className='trl';nt.textContent='Voyelles générées automatiquement par Dicta – à vérifier.';
+    els[els.length-1].after(nt);btn._note=nt;
+  }catch(e){toast('Vocalisation indisponible ('+e.message+')')}
+  finally{delete btn.dataset.busy}
+}
+function vocP(btn,n){const e=document.querySelector('#s'+n+' > .blk.he');if(e)vocEls([e],btn)}
+function vocC(btn){const c=btn.closest('.cmt');if(c)vocEls([...c.querySelectorAll(':scope > .blk')],btn)}
+function showComs(){
+  scr('Commentateurs à suivre','coms');gc('commentateurs');
+  const sel=getSel(),all=[...new Set(sel.concat(getSeen()))].sort((a,b)=>comFr(a).localeCompare(comFr(b),'fr'));
+  $('#m').innerHTML='<div class="nth" style="margin-top:10px"><small>Cochez 3 commentateurs au maximum : leurs noms apparaissent dans le bandeau. La liste s’enrichit des commentateurs que Sefaria propose sur les pages que vous consultez.</small></div>'
+    +all.map(k=>'<label class="cl"><input type="checkbox" data-k="'+esc(k)+'"'+(sel.includes(k)?' checked':'')+'><span>'+esc(comFr(k))+(comFr(k)!=k?'':'')+'</span></label>').join('');
+  document.querySelectorAll('.cl input').forEach(cb=>cb.onchange=()=>{
+    let cur=getSel();const k=cb.dataset.k;
+    if(cb.checked){
+      if(cur.length>=3){cb.checked=false;toast('3 commentateurs au maximum');return}
+      cur=cur.concat([k]);
+    }else cur=cur.filter(x=>x!=k);
+    jset('talmud-sel',cur);
+  });
+}
 async function fillTr(id){
   const p=$('#tr-'+id),it=TRD[id];if(!p||!it)return;
   const lg=LANG,stamp=p.dataset.st=String(Date.now()+Math.random());
@@ -422,11 +528,11 @@ async function fillTr(id){
   p.innerHTML=(lab?'<div class="trl">'+lab+'</div>':'')+out+(fail?'<div class="trl">'+(lg=='en'?'Translation unavailable (connection?)':'Traduction indisponible (connexion ?)')+'</div>':'');
 }
 function comName(l){
-  const ct=((l.collectiveTitle||{}).en)||'',rf=l.ref||'';
-  if(ct=='Rashi')return 'r';if(ct=='Tosafot')return 't';
-  if(/steinsaltz/i.test(ct+' '+rf+' '+(l.index_title||'')))return 's';
-  if(/maharsha|chidushei (halachot|halakhot|agadot|aggadot)/i.test(ct+' '+rf+' '+(l.index_title||'')))return 'm';
-  return '';
+  if(l.category!='Commentary')return '';
+  const ct=((l.collectiveTitle||{}).en)||'',rf=l.ref||'',all=ct+' '+rf+' '+(l.index_title||'');
+  if(/steinsaltz/i.test(all))return 'Steinsaltz';
+  if(/maharsha|chidushei (halachot|halakhot|agadot|aggadot)/i.test(all))return 'Maharsha';
+  return ct;
 }
 async function drawDaf(){
   const ref=refOf(CUR);
@@ -435,33 +541,42 @@ async function drawDaf(){
   box.innerHTML='<div id="msg">Chargement de '+esc(trFr(CUR.t))+' '+CUR.n+CUR.s+'…</div>';
   let d,L=[];
   try{
-    [d,L]=await Promise.all([
-      j(API+'texts/'+encodeURIComponent(ref)+'?context=0&commentary=0&pad=0'),
-      j(API+'links/'+encodeURIComponent(ref)+'?with_text=1').catch(()=>[])
-    ]);
-  }catch(e){box.innerHTML='<div id="msg">Texte indisponible (connexion ?).<br><button class="spi" onclick="drawDaf()">Réessayer</button></div>';return}
+    if(DC&&DC.ref==ref){d=DC.d;L=DC.L}
+    else{
+      [d,L]=await Promise.all([
+        j(API+'texts/'+encodeURIComponent(ref)+'?context=0&commentary=0&pad=0'),
+        j(API+'links/'+encodeURIComponent(ref)+'?with_text=1').catch(()=>[])
+      ]);
+      DC={ref,d,L};
+    }
+  }catch(e){DC=null;box.innerHTML='<div id="msg">Texte indisponible (connexion ?).<br><button class="spi" onclick="drawDaf()">Réessayer</button></div>';return}
   const he=[].concat(d.he||[]),en=[].concat(d.text||[]);
-  const C={r:{},t:{},m:{},s:{}};
+  const C={};
   (Array.isArray(L)?L:[]).forEach(l=>{
-    if(l.category!='Commentary')return;const k=comName(l);if(!k)return;
+    const k=comName(l);if(!k)return;
     const m=(l.anchorRef||'').match(/ \d+[ab]:(\d+)/),seg=m?+m[1]:0;
-    (C[k][seg]=C[k][seg]||[]).push({he:l.he,en:l.text,ref:l.ref});
+    ((C[k]=C[k]||{})[seg]=(C[k][seg]||[])).push({he:l.he,en:l.text,ref:l.ref});
   });
-  const sh=shown(),s=store(),BM=getBMs(s).filter(b=>b.t==CUR.t&&b.n==CUR.n&&b.s==CUR.s);
-  TRD={};OPEN={};
+  { /* la liste à cocher s'enrichit des commentateurs que Sefaria propose pour cette page */
+    const seen=getSeen(),add=Object.keys(C).filter(k=>!seen.includes(k));
+    if(add.length)jset('talmud-seen',seen.concat(add));
+  }
+  const SEL=getSel(),HID=getHid(),s=store(),BM=getBMs(s).filter(b=>b.t==CUR.t&&b.n==CUR.n&&b.s==CUR.s);
+  TRD={};OPEN={};CN={};
   const frag=document.createDocumentFragment();
   if(!he.length){box.innerHTML='<div id="msg">Aucun texte pour cette page.</div>';return}
   he.forEach((h,i)=>{
     const n=i+1,id=ref+':'+n,nk='n:'+id,v=document.createElement('div');
     const bd=BM.some(b=>b.k=='d'&&b.seg==n),bp=BM.some(b=>b.k=='p'&&b.seg==n);
     v.className='v'+(bd?' hl':'')+(bp?' hp':'');v.id='s'+n;
-    let html='<div class="vh"><span><b class="tap" onclick="tgl(\'s\','+n+')">§'+n+'</b>'+(bd?'<span class="bmk d">Daf Yomi</span>':'')+(bp?'<span class="bmk p">Étude perso</span>':'')+'</span><span><button class="'+((bd||bp)?'on':'')+'" onclick="openBM('+n+')" aria-label="Marque-page">📌</button><button class="'+(s[nk]?'on':'')+'" onclick="toggleNote('+n+')" aria-label="Ma note">✒️</button></span></div>';
+    let html='<div class="vh"><span><b class="tap" onclick="tgl(\'g\','+n+')">§'+n+'</b>'+(bd?'<span class="bmk d">Daf Yomi</span>':'')+(bp?'<span class="bmk p">Étude perso</span>':'')+'</span><span><button class="'+((bd||bp)?'on':'')+'" onclick="openBM('+n+')" aria-label="Marque-page">📌</button><button class="'+(s[nk]?'on':'')+'" onclick="toggleNote('+n+')" aria-label="Ma note">✒️</button><button class="vb" onclick="vocP(this,'+n+')" aria-label="Voyelles">אָ</button></span></div>';
     html+='<div class="blk he">'+clean(h)+'</div>';
-    html+='<div class="tr" id="tr-s'+n+'"></div>';TRD['s'+n]=[{he:h,en:en[i]}];
-    COM.forEach(c=>{
-      if(!sh[c[0]])return;const A=C[c[0]][n];if(!A)return;
-      TRD[c[0]+n]=A.map(x=>({he:x.he,en:x.en}));
-      html+='<div class="cmt"><span class="lab tap" onclick="tgl(\''+c[0]+'\','+n+')">'+c[1]+'</span>'+A.map(x=>'<div class="blk">'+clean(x.he)+'</div>').join('')+'<div class="tr" id="tr-'+c[0]+n+'"></div></div>';
+    html+='<div class="tr" id="tr-g'+n+'"></div>';TRD['g'+n]=[{he:h,en:en[i]}];
+    SEL.forEach((k,ci)=>{
+      if(HID[k])return;const A=(C[k]||{})[n];if(!A)return;
+      CN['c'+ci+'_'+n]=A.length;
+      html+='<div class="cmt"><span class="lab tap" onclick="tglc('+ci+','+n+')">'+esc(comFr(k))+'</span><button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>'
+        +A.map((x,jx)=>{TRD['c'+ci+'_'+n+'_'+jx]=[{he:x.he,en:x.en}];return '<div class="blk">'+clean(x.he)+'</div><div class="tr" id="tr-c'+ci+'_'+n+'_'+jx+'"></div>'}).join('')+'</div>';
     });
     html+='<div class="nta" id="nta'+n+'"><textarea placeholder="Ma note (enregistrée automatiquement)" oninput="saveNote('+n+',this.value)"></textarea></div>';
     v.innerHTML=html;frag.append(v);
@@ -469,7 +584,7 @@ async function drawDaf(){
   box.innerHTML='';box.append(frag);box.querySelectorAll('.blk').forEach(markAbbr);
   he.forEach((h,i)=>{const n=i+1;if(s['n:'+ref+':'+n]){const ta=$('#nta'+n+' textarea');ta.value=s['n:'+ref+':'+n]}});
   const lic=[d.versionTitle?'Anglais : '+d.versionTitle+(d.license?' ('+d.license+')':''):'',d.heVersionTitle?'Texte : '+d.heVersionTitle+(d.heLicense?' ('+d.heLicense+')':''):''].filter(Boolean).join(' · ');
-  const nf=COM.filter(c=>sh[c[0]]&&!Object.keys(C[c[0]]).length).map(c=>c[1]);
+  const nf=SEL.filter(k=>!HID[k]&&!Object.keys(C[k]||{}).length).map(comFr);
   $('#foot').innerHTML='Source : Sefaria (sefaria.org). '+esc(lic)+'<br>Le texte est reproduit tel quel, sans suppression de signes.'+(nf.length?'<br>Rien trouvé sur cette page pour : '+nf.join(', ')+'.':'');
   gcPage(ref);
   if(BMSEG){const e=$('#s'+BMSEG);if(e)e.scrollIntoView({block:'center'});BMSEG=0}else window.scrollTo(0,0);
@@ -627,7 +742,7 @@ function gc(p){
 function gcPage(){} /* le détail des pages étudiées n'est volontairement pas transmis */
 function setStat(off){const s=store();if(off)s.nostat=true;else delete s.nostat;put(s);toast(off?'Vos visites ne sont plus comptées':'Comptage anonyme activé')}
 /* ---------- Crédits, infos, réglages ---------- */
-const ATO_DEF=`- Une page à la fois, face à ses commentaires : Rachi, Tossafot, Maharsha, Steinsaltz (à afficher ou masquer)
+const ATO_DEF=`- Une page à la fois, face à ses commentaires : commentateurs au choix (3 au maximum), dont les noms s’inscrivent dans le bandeau
 - Daf Yomi du jour en un appui, ou n’importe quelle page de n’importe quel traité
 - Traductions à la demande : un appui sur le numéro §, ou sur le nom d’un commentateur, affiche sa traduction ; 🇫🇷🇬🇧 change la langue
 - Le gras de Sefaria (mots du texte original, par opposition aux explications) est repris dans la traduction française, de façon approximative
@@ -652,7 +767,7 @@ function mailAuthor(){const a=['tinyvel.sellam','gmail.com'].join('@');location.
 const acc=(t,b,id)=>'<details><summary>'+t+'</summary><div'+(id?' id="'+id+'"':'')+'>'+b+'</div></details>';
 function showInfos(){
   scr('Version '+VERSION,'infos');gc('infos');
-  const SRC='<h3>Les textes</h3><p><b>Talmud de Babylone</b> (araméen et hébreu), <b>Rachi</b>, <b>Tossafot</b>, <b>Maharsha</b>, <b>Steinsaltz</b> : <b>Sefaria</b> (sefaria.org). Chaque texte garde la licence indiquée sur Sefaria ; la version et la licence du texte affiché sont rappelées en bas de chaque page.</p><p><b>Steinsaltz</b> : commentaire du rabbin Adin Even-Israel Steinsaltz, tel que publié par Sefaria dans la « William Davidson Edition » (Koren Publishers, Milta), sous licence Creative Commons CC BY-NC (usage non commercial).</p><p><b>Anglais</b> : traduction de Sefaria quand elle existe ; sinon, traduction automatique de l’hébreu ou de l’araméen, signalée « à vérifier ».</p><p><b>Français</b> : traduction automatique de l’anglais de Sefaria (ou de l’hébreu s’il n’y a pas d’anglais), toujours signalée « à vérifier ». Service utilisé : Google Traduction, ou MyMemory en secours.</p><h3>Abréviations</h3><p>Lexique des ראשי תיבות établi par Claude à partir de l’usage courant des commentateurs : il peut contenir des erreurs ou ignorer un sens. Les abréviations à sens unique sont aussi développées avant l’envoi au traducteur automatique, sans jamais modifier le texte affiché.</p><h3>Calendrier</h3><p>Daf Yomi : calendrier de Sefaria.</p><h3>Police</h3><p>Cardo, pour l’hébreu et l’araméen (le meteg est conservé).</p>';
+  const SRC='<h3>Les textes</h3><p><b>Talmud de Babylone</b> (araméen et hébreu), les commentateurs proposés par Sefaria (par exemple <b>Rachi</b>, <b>Tossafot</b>, <b>Maharsha</b>, <b>Steinsaltz</b>) : <b>Sefaria</b> (sefaria.org). Chaque texte garde la licence indiquée sur Sefaria ; la version et la licence du texte affiché sont rappelées en bas de chaque page.</p><p><b>Steinsaltz</b> : commentaire du rabbin Adin Even-Israel Steinsaltz, tel que publié par Sefaria dans la « William Davidson Edition » (Koren Publishers, Milta), sous licence Creative Commons CC BY-NC (usage non commercial).</p><p><b>Anglais</b> : traduction de Sefaria quand elle existe ; sinon, traduction automatique de l’hébreu ou de l’araméen, signalée « à vérifier ».</p><p><b>Français</b> : traduction automatique de l’anglais de Sefaria (ou de l’hébreu s’il n’y a pas d’anglais), toujours signalée « à vérifier ». Service utilisé : Google Traduction, ou MyMemory en secours.</p><h3>Abréviations</h3><p>Lexique des ראשי תיבות établi par Claude à partir de l’usage courant des commentateurs : il peut contenir des erreurs ou ignorer un sens. Les abréviations à sens unique sont aussi développées avant l’envoi au traducteur automatique, sans jamais modifier le texte affiché.</p><h3>Vocalisation</h3><p>Service <b>Nakdan</b> de Dicta (dicta.org.il), obtenue à la demande pour les textes non vocalisés : les voyelles sont générées automatiquement, à vérifier, et le texte d’origine est rétabli en un appui.</p><h3>Calendrier</h3><p>Daf Yomi : calendrier de Sefaria.</p><h3>Police</h3><p>Cardo, pour l’hébreu et l’araméen (le meteg est conservé).</p>';
   const AUT='<ul><li><b>Yvel</b> : conception, idées, tests et choix des fonctions</li><li><b>Claude</b> (Anthropic) : programmation et rédaction</li></ul><h3>Contact</h3><p>Suggestions, remarques, bugs :<br><a class="ct" onclick="mailAuthor()">✉️ Écrire au concepteur</a></p>';
   const AVT='<p><b>Fidélité au texte</b> : l’appli n’enlève aucun signe du texte original (voyelles, cantillation, meteg…).</p><p><b>Précautions d’usage</b> : toute traduction automatique est signalée « à vérifier » et n’est fournie qu’à titre indicatif. L’étude du Talmud ne se fait pas sans maître ni sans les textes eux-mêmes.</p><p><b>Statistiques</b> : l’appli compte de façon anonyme (service GoatCounter, sans cookie) ses ouvertures et les écrans consultés, sans aucune donnée personnelle ni contenu de vos notes. Cette option se désactive dans Paramètres.</p>';
   const SET='<h3>📂 Stockage des données personnelles</h3><p>Un appui pour choisir le dossier dans lequel seront enregistrées les notes.</p><div id="fsui"></div><h3>🔍 Taille du texte par défaut</h3><p><input type="range" id="zs2" min="50" max="150" step="5" style="width:100%" oninput="zset(this.value,false)" onchange="zset(this.value,true)"></p><div id="zv2"></div><h3>📊 Statistiques anonymes</h3><p>L’appli compte seulement ses ouvertures et les écrans principaux (service GoatCounter, sans cookie, sans le contenu de vos notes).</p><label><input type="checkbox" id="nostat" onchange="setStat(this.checked)"> Ne pas compter mes visites</label>';
