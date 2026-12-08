@@ -6,3 +6,4 @@
 - 📌 Deux types de marque-pages : Daf Yomi (avec l’indication de votre retard sur le calendrier) et étude personnelle (un point d’arrêt par traité)
 - ✒️ Questions et réflexions personnelles, exportables en tout ou partie
 - Voyelles à la demande (bouton אָ) sur le texte et sur chaque commentaire, générées automatiquement et à vérifier
+- La’azim de Rachi (mots de vieux français) soulignés en orange : un appui donne le mot, son sens et sa traduction

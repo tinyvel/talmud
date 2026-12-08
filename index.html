@@ -38,6 +38,8 @@ button{font:inherit;color:inherit}
 .bmk{font-size:.7rem;padding:1px 7px;border-radius:9px;margin-inline-start:6px;color:var(--tx)}
 .bmk.d{background:var(--hl)}.bmk.p{background:var(--hp)}
 .ab{border-bottom:1px dotted var(--mu);cursor:pointer}
+.lz{color:#b3541e;border-bottom:2px solid #e08a4b;cursor:pointer}
+@media(prefers-color-scheme:dark){.lz{color:#ffb27a}}
 .abo{margin:10px 0;padding-top:8px;border-top:1px dashed var(--bd)}
 .abo .blk{font-size:1.35rem;line-height:1.5}
 #abd h2{font-size:1.5rem;direction:rtl;text-align:right}
@@ -126,7 +128,7 @@ details h3{font-size:1rem;margin:.9em 0 .3em}
 <div id="abd"><div><h2 class="blk" id="abk"></h2><div id="abb"></div><button class="del" onclick="$('#abd').style.display='none'">Fermer</button></div></div>
 <div id="toast"></div>
 <script>
-const VERSION='0.12 bêta',API='https://www.sefaria.org/api/',KEY='talmud-data';
+const VERSION='0.13 bêta',API='https://www.sefaria.org/api/',KEY='talmud-data';
 const $=s=>document.querySelector(s);
 /* Traités du Talmud de Babylone : nom Sefaria, nom français, dernière page */
 const TR=[['Berakhot','Berakhot',64,'a'],['Shabbat','Chabbat',157,'b'],['Eruvin','Erouvin',105,'a'],['Pesachim','Pessa’him',121,'b'],['Rosh Hashanah','Roch Hachana',35,'a'],['Yoma','Yoma',88,'a'],['Sukkah','Souccah',56,'b'],['Beitzah','Beitsa',40,'b'],['Taanit','Ta’anit',31,'a'],['Megillah','Meguila',32,'a'],['Moed Katan','Moed Katan',29,'a'],['Chagigah','’Haguiga',27,'a'],['Yevamot','Yevamot',122,'b'],['Ketubot','Ketoubot',112,'b'],['Nedarim','Nedarim',91,'b'],['Nazir','Nazir',66,'b'],['Sotah','Sota',49,'b'],['Gittin','Guittin',90,'b'],['Kiddushin','Kidouchin',82,'b'],['Bava Kamma','Bava Kama',119,'b'],['Bava Metzia','Bava Metsia',119,'a'],['Bava Batra','Bava Batra',176,'b'],['Sanhedrin','Sanhédrin',113,'b'],['Makkot','Makkot',24,'b'],['Shevuot','Chevouot',49,'b'],['Avodah Zarah','Avoda Zara',76,'b'],['Horayot','Horayot',14,'a'],['Zevachim','Zevahim',120,'b'],['Menachot','Menahot',110,'a'],['Chullin','’Houlin',142,'a'],['Bekhorot','Bekhorot',61,'a'],['Arakhin','Arakhin',34,'a'],['Temurah','Temoura',34,'a'],['Keritot','Keritot',28,'b'],['Meilah','Meïla',22,'a'],['Niddah','Nida',73,'a']];
@@ -235,6 +237,63 @@ async function goDY(){
   setCur(r.t,r.n,r.s);BMSEG=0;drawDaf();
 }
 let BMSEG=0,TRD={},OPEN={},CN={},DC=null;
+/* ---------- La'azim de Rachi (vieux français) : Moshe Catane, Otzar La'azei Rashi, via Sefaria (fichiers laazim/<Traité>.json) ---------- */
+const LZD={},LZX=[];
+function laazData(t){
+  const f='laazim/'+t.replace(/ /g,'_')+'.json';
+  return LZD[t]||(LZD[t]=fetch(f).then(r=>r.ok?r.json():{v:[]}).catch(()=>({v:[]})));
+}
+const lzNorm=s=>s.replace(/[\u0591-\u05C7]/g,'').replace(/[\u05F4\u201C\u201D]/g,'"').replace(/^[(\[\s]+|[)\].,:;!?\s]+$/g,'');
+const lzSk=s=>s.replace(/"/g,'').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c])).replace(/[אויה]/g,'');
+function lzDist(a,b){const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++)d[i]=[i];for(let j=1;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));return d[m][n]}
+const LZ_MARK=/^[ובכלמהש]*לע"?ז$/,LZ_SHAPE=/^[\u05D0-\u05EA]+"[\u05D0-\u05EA]+$/;
+async function applyLaaz(t,n,s){
+  try{
+    if(!getSel().includes('Rashi')||getHid().Rashi)return;
+    const D=await laazData(t);if(CUR.t!=t||CUR.n!=n||CUR.s!=s)return;
+    const E=(D.v||[]).filter(e=>e.d==n&&e.s==s);if(!E.length)return;
+    const blocks=[...document.querySelectorAll('#dafc .cmt[data-k="Rashi"] > .blk')];if(!blocks.length)return;
+    blocks.forEach(wrapWords);
+    const P=blocks.map(b=>{
+      const bd=b.querySelector('b'),dh=(bd?lzNorm(bd.textContent.replace(/\u05BE/g,' ')):'').split(/\s+/).filter(Boolean);
+      const ts=[...b.querySelectorAll('.w')].map(w=>{const x=lzNorm(w.dataset.o!=null?w.dataset.o:w.textContent);
+        return {w,t:x,mark:LZ_MARK.test(x),cand:!w.classList.contains('lz')&&LZ_SHAPE.test(x)&&x.replace(/"/g,'').length>=3&&!LZ_MARK.test(x)}});
+      return {dh,ts};
+    });
+    for(const e of E){
+      const words=lzNorm(e.h).split(/\s+/).filter(Boolean),k=words.length;if(!k)continue;
+      const sk=words.map(lzSk),lens=sk.reduce((a,x)=>a+x.length,0),thr=lens<=3?1:lens<=7?2:3;
+      const lw=lzNorm(e.l||'').replace(/[()\[\]]/g,' ').split(/\s+/).map(lzNorm).filter(x=>x.length>=2);
+      let best=null;
+      for(const p of P){
+        const lem=p.dh.some(d=>lw.some(l=>d.includes(l)||(d.length>=3&&l.includes(d))));
+        for(let i=0;i+k<=p.ts.length;i++){
+          const win=p.ts.slice(i,i+k);if(!win.every(x=>x.cand))continue;
+          const dist=win.reduce((a,x,j)=>a+lzDist(lzSk(x.t),sk[j]),0);
+          const mk=p.ts.slice(Math.max(0,i-4),i).some(x=>x.mark)||p.ts.slice(i+k,i+k+2).some(x=>x.mark);
+          const ok=(dist<=thr&&(lens>3||mk||lem))||(mk&&lem);if(!ok)continue;
+          const sc=dist-(mk?1.5:0)-(lem?2:0);if(!best||sc<best.sc)best={sc,win};
+        }
+      }
+      if(!best)continue;
+      const ix=LZX.push({e,ws:best.win.map(x=>x.w)})-1;
+      best.win.forEach(x=>{x.cand=false;x.w.classList.add('lz');x.w.dataset.lz=ix});
+    }
+  }catch(err){}
+}
+function showLaaz(el){
+  const g=LZX[+el.dataset.lz];if(!g)return;const e=g.e;
+  $('#abk').textContent=g.ws.map(w=>lzNorm(w.textContent)).join(' ');
+  let h='<div class="abo"><div class="trl">Vieux français</div><div style="direction:ltr;font-style:italic;font-size:1.35rem">'+esc(e.o||'—')+'</div></div>';
+  if(e.l)h+='<div class="abo"><div class="trl">Mot commenté</div><div class="blk">'+esc(e.l)+'</div></div>';
+  h+='<div class="abo"><div class="trl">Sens</div>'+(e.m?'<div class="blk" style="font-size:1.15rem">'+esc(e.m)+'</div>':'')+'<div id="lzt">…</div></div>';
+  if(e.n)h+='<div class="abo"><div class="trl">Note de M. Catane (hébreu)</div><div class="blk" style="font-size:1rem;line-height:1.6">'+esc(e.n)+'</div></div>';
+  $('#abb').innerHTML=h;$('#abd').style.display='flex';
+  if(!e.e){$('#lzt').textContent='';return}
+  if(LANG=='en'){$('#lzt').innerHTML=esc(e.e);return}
+  tr(e.e,'en','fr').then(t=>{const x=$('#lzt');if(x)x.innerHTML=esc(t)+' <span class="trl">(traduction automatique de l’anglais de Sefaria – à vérifier)</span>'}).catch(()=>{const x=$('#lzt');if(x)x.textContent=e.e});
+}
 /* ---------- Abréviations (ראשי תיבות) : lexique établi par Claude, à vérifier ; le texte affiché n'est jamais modifié ---------- */
 const LEXTXT=`אע"פ|אף על פי
 אע"ג|אף על גב
@@ -323,7 +382,8 @@ const LEX={};LEXTXT.split('\n').forEach(l=>{const i=l.indexOf('|');LEX[l.slice(0
 const ABRE=/[\u05D0-\u05EA\u0591-\u05C7]+(?:["'\u05F4\u05F3\u2019][\u05D0-\u05EA\u0591-\u05C7]*)+/g;
 const abNorm=t=>t.replace(/[\u0591-\u05C7]/g,'').replace(/[\u05F4\u201C\u201D]/g,'"').replace(/[\u05F3\u2019\u2018]/g,"'");
 function abLookup(tok){
-  const n=abNorm(tok);if(LEX[n])return {k:n,p:''};
+  const n=abNorm(tok);if(/^[ובכלמהש]*לע"ז$/.test(n))return null; /* « בלע"ז » = en vieux français : marqueur des la'azim, pas une abréviation */
+  if(LEX[n])return {k:n,p:''};
   for(let i=1;i<=2&&n.length>i+2;i++){const pre=n.slice(0,i);if(/^[ובלמשהכד]+$/.test(pre)&&LEX[n.slice(i)])return {k:n.slice(i),p:pre}}
   return null;
 }
@@ -342,7 +402,7 @@ function markAbbr(root){
 }
 /* Avant traduction seulement : abréviations à sens unique développées (le sens multiple n'est pas deviné) */
 function expandAb(s){return s.replace(ABRE,m=>{const f=abLookup(m);if(!f||LEX[f.k].length!=1)return m;return f.p+LEX[f.k][0]})}
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('.ab');if(a)showAb(a)});
+document.addEventListener('click',e=>{if(!e.target.closest)return;if(String(getSelection()).trim())return;const z=e.target.closest('.lz');if(z){showLaaz(z);return}const a=e.target.closest('.ab');if(a)showAb(a)});
 function showAb(el){
   const k=el.dataset.k,p=el.dataset.p,L=LEX[k];if(!L)return;
   $('#abk').textContent=el.textContent;
@@ -576,13 +636,14 @@ async function drawDaf(){
     SEL.forEach((k,ci)=>{
       if(HID[k])return;const A=(C[k]||{})[n];if(!A)return;
       CN['c'+ci+'_'+n]=A.length;
-      html+='<div class="cmt"><span class="lab tap" onclick="tglc('+ci+','+n+')">'+esc(comFr(k))+'</span><button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>'
+      html+='<div class="cmt" data-k="'+esc(k)+'"><span class="lab tap" onclick="tglc('+ci+','+n+')">'+esc(comFr(k))+'</span><button class="vb" onclick="vocC(this)" aria-label="Voyelles">אָ</button>'
         +A.map((x,jx)=>{TRD['c'+ci+'_'+n+'_'+jx]=[{he:x.he,en:x.en}];return '<div class="blk">'+clean(x.he)+'</div><div class="tr" id="tr-c'+ci+'_'+n+'_'+jx+'"></div>'}).join('')+'</div>';
     });
     html+='<div class="nta" id="nta'+n+'"><textarea placeholder="Ma note (enregistrée automatiquement)" oninput="saveNote('+n+',this.value)"></textarea></div>';
     v.innerHTML=html;frag.append(v);
   });
   box.innerHTML='';box.append(frag);box.querySelectorAll('.blk').forEach(markAbbr);
+  applyLaaz(CUR.t,CUR.n,CUR.s);
   he.forEach((h,i)=>{const n=i+1;if(s['n:'+ref+':'+n]){const ta=$('#nta'+n+' textarea');ta.value=s['n:'+ref+':'+n]}});
   const lic=[d.versionTitle?'Anglais : '+d.versionTitle+(d.license?' ('+d.license+')':''):'',d.heVersionTitle?'Texte : '+d.heVersionTitle+(d.heLicense?' ('+d.heLicense+')':''):''].filter(Boolean).join(' · ');
   const nf=SEL.filter(k=>!HID[k]&&!Object.keys(C[k]||{}).length).map(comFr);
@@ -768,7 +829,7 @@ function mailAuthor(){const a=['tinyvel.sellam','gmail.com'].join('@');location.
 const acc=(t,b,id)=>'<details><summary>'+t+'</summary><div'+(id?' id="'+id+'"':'')+'>'+b+'</div></details>';
 function showInfos(){
   scr('Version '+VERSION,'infos');gc('infos');
-  const SRC='<h3>Les textes</h3><p><b>Talmud de Babylone</b> (araméen et hébreu), les commentateurs proposés par Sefaria (par exemple <b>Rachi</b>, <b>Tossafot</b>, <b>Maharsha</b>, <b>Steinsaltz</b>) : <b>Sefaria</b> (sefaria.org). Chaque texte garde la licence indiquée sur Sefaria ; la version et la licence du texte affiché sont rappelées en bas de chaque page.</p><p><b>Steinsaltz</b> : commentaire du rabbin Adin Even-Israel Steinsaltz, tel que publié par Sefaria dans la « William Davidson Edition » (Koren Publishers, Milta), sous licence Creative Commons CC BY-NC (usage non commercial).</p><p><b>Anglais</b> : traduction de Sefaria quand elle existe ; sinon, traduction automatique de l’hébreu ou de l’araméen, signalée « à vérifier ».</p><p><b>Français</b> : traduction automatique de l’anglais de Sefaria (ou de l’hébreu s’il n’y a pas d’anglais), toujours signalée « à vérifier ». Service utilisé : Google Traduction, ou MyMemory en secours.</p><h3>Abréviations</h3><p>Lexique des ראשי תיבות établi par Claude à partir de l’usage courant des commentateurs : il peut contenir des erreurs ou ignorer un sens. Les abréviations à sens unique sont aussi développées avant l’envoi au traducteur automatique, sans jamais modifier le texte affiché.</p><h3>Vocalisation</h3><p>Service <b>Nakdan</b> de Dicta (dicta.org.il), obtenue à la demande pour les textes non vocalisés : les voyelles sont générées automatiquement, à vérifier, et le texte d’origine est rétabli en un appui.</p><h3>Calendrier</h3><p>Daf Yomi : calendrier de Sefaria.</p><h3>Police</h3><p>Cardo, pour l’hébreu et l’araméen (le meteg est conservé).</p>';
+  const SRC='<h3>Les textes</h3><p><b>Talmud de Babylone</b> (araméen et hébreu), les commentateurs proposés par Sefaria (par exemple <b>Rachi</b>, <b>Tossafot</b>, <b>Maharsha</b>, <b>Steinsaltz</b>) : <b>Sefaria</b> (sefaria.org). Chaque texte garde la licence indiquée sur Sefaria ; la version et la licence du texte affiché sont rappelées en bas de chaque page.</p><p><b>Steinsaltz</b> : commentaire du rabbin Adin Even-Israel Steinsaltz, tel que publié par Sefaria dans la « William Davidson Edition » (Koren Publishers, Milta), sous licence Creative Commons CC BY-NC (usage non commercial).</p><p><b>Anglais</b> : traduction de Sefaria quand elle existe ; sinon, traduction automatique de l’hébreu ou de l’araméen, signalée « à vérifier ».</p><p><b>Français</b> : traduction automatique de l’anglais de Sefaria (ou de l’hébreu s’il n’y a pas d’anglais), toujours signalée « à vérifier ». Service utilisé : Google Traduction, ou MyMemory en secours.</p><h3>Abréviations</h3><p>Lexique des ראשי תיבות établi par Claude à partir de l’usage courant des commentateurs : il peut contenir des erreurs ou ignorer un sens. Les abréviations à sens unique sont aussi développées avant l’envoi au traducteur automatique, sans jamais modifier le texte affiché.</p><h3>La’azim de Rachi</h3><p>Mots de vieux français dans Rachi : Moshe Catane, <i>Otzar La’azei Rashi</i>, mis à disposition par ses ayants droit sous licence CC BY-SA, d’après Sefaria. Le repérage dans le texte est automatique et peut se tromper ; la traduction française est automatique, à vérifier.</p><h3>Vocalisation</h3><p>Service <b>Nakdan</b> de Dicta (dicta.org.il), obtenue à la demande pour les textes non vocalisés : les voyelles sont générées automatiquement, à vérifier, et le texte d’origine est rétabli en un appui.</p><h3>Calendrier</h3><p>Daf Yomi : calendrier de Sefaria.</p><h3>Police</h3><p>Cardo, pour l’hébreu et l’araméen (le meteg est conservé).</p>';
   const AUT='<ul><li><b>Yvel</b> : conception, idées, tests et choix des fonctions</li><li><b>Claude</b> (Anthropic) : programmation et rédaction</li></ul><h3>Contact</h3><p>Suggestions, remarques, bugs :<br><a class="ct" onclick="mailAuthor()">✉️ Écrire au concepteur</a></p>';
   const AVT='<p><b>Fidélité au texte</b> : l’appli n’enlève aucun signe du texte original (voyelles, cantillation, meteg…).</p><p><b>Précautions d’usage</b> : toute traduction automatique est signalée « à vérifier » et n’est fournie qu’à titre indicatif. L’étude du Talmud ne se fait pas sans maître ni sans les textes eux-mêmes.</p><p><b>Statistiques</b> : l’appli compte de façon anonyme (service GoatCounter, sans cookie) ses ouvertures et les écrans consultés, sans aucune donnée personnelle ni contenu de vos notes. Cette option se désactive dans Paramètres.</p>';
   const SET='<h3>📂 Stockage des données personnelles</h3><p>Un appui pour choisir le dossier dans lequel seront enregistrées les notes.</p><div id="fsui"></div><h3>🔍 Taille du texte par défaut</h3><p><input type="range" id="zs2" min="50" max="150" step="5" style="width:100%" oninput="zset(this.value,false)" onchange="zset(this.value,true)"></p><div id="zv2"></div><h3>📊 Statistiques anonymes</h3><p>L’appli compte seulement ses ouvertures et les écrans principaux (service GoatCounter, sans cookie, sans le contenu de vos notes).</p><label><input type="checkbox" id="nostat" onchange="setStat(this.checked)"> Ne pas compter mes visites</label>';
