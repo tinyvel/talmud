@@ -1,4 +1,4 @@
-- Une page à la fois, face à ses commentaires : commentateurs au choix (3 au maximum), dont les noms s’inscrivent dans le bandeau ; « Autre… » rouvre la liste à cocher
+- Une page à la fois, face à ses commentaires : commentateurs au choix (3 au maximum) par recherche prédictive, dont les noms s’inscrivent dans le bandeau ; « Autre… » rouvre la recherche
 - Daf Yomi du jour en un appui, ou n’importe quelle page de n’importe quel traité
 - Traductions à la demande : un appui sur le numéro §, ou sur le nom d’un commentateur, affiche sa traduction ; 🇫🇷🇬🇧 change la langue
 - Le gras de Sefaria (mots du texte original, par opposition aux explications) est repris dans la traduction française, de façon approximative

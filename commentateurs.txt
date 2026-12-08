@@ -1,0 +1,25 @@
+# Commentateurs proposés dans la recherche « Autre… ».
+# Une ligne = nom Sefaria exact | nom affiché en français.
+# Pour ajouter un commentateur, ajoutez une ligne. Le nom de gauche doit être exactement
+# celui que Sefaria utilise ; s'il ne correspond pas, la page affichera « Rien trouvé sur cette page ».
+# Les lignes qui commencent par # sont ignorées.
+Rashi | Rachi
+Tosafot | Tossafot
+Maharsha | Maharsha
+Steinsaltz | Steinsaltz
+Rashbam | Rachbam
+Ritva | Ritva
+Rashba | Rachba
+Ran | Ran
+Meiri | Meiri
+Rosh | Rosh
+Rif | Rif
+Tosafot Rid | Tossafot Rid
+Tosafot HaRosh | Tossafot HaRosh
+Tosafot Yeshanim | Tossafot Yéchanim
+Rabbeinu Chananel | Rabbénou ’Hananel
+Rabbeinu Gershom | Rabbénou Guerchom
+Yad Ramah | Yad Ramah
+Nimukei Yosef | Nimouké Yossef
+Shita Mekubetzet | Chita Mékoubetsèt
+Maharam | Maharam
